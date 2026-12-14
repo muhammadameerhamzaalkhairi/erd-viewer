@@ -10,31 +10,31 @@ import { schema } from './data/loadSchema.js'
 import { useViewStore } from './store/useViewStore.js'
 import { getElk } from './utils/elkClient.js'
 import { buildGraph } from './utils/graph.js'
-import { computeLayout } from './utils/layout.js'
+import { computeClusterLayout } from './utils/clusterLayout.js'
 
 // A schema.json written by another parser version may not have the expected shape.
 const supported = schema?.formatVersion === 1
 const graph = supported && schema.tables.length ? buildGraph(schema) : null
-const catalog = graph ? buildCatalog(schema) : null
+const catalog = graph ? buildCatalog(schema, graph.clusters) : null
 
 export default function App() {
   const [layout, setLayout] = useState(null)
   const [error, setError] = useState(null)
   const searchOpen = useViewStore((state) => state.searchOpen)
 
-  // Layout runs once, when the page loads.
+  // Layout runs when the page loads, and again for "Reset layout".
+  const layoutVersion = useViewStore((state) => state.layoutVersion)
   useEffect(() => {
-    if (!supported) return <StatusScreen title="Schema data is out of date" detail="Regenerate it from sql/database.sql, then reload:" command="npm run parse" />
-  if (!graph) return
+    if (!graph) return
     useViewStore.getState().init(graph.fingerprint, graph.links)
     let cancelled = false
-    computeLayout(getElk(), graph.cards, graph.links)
+    computeClusterLayout(getElk(), graph.cards, graph.links, graph.clusters)
       .then((result) => !cancelled && setLayout(result))
       .catch((reason) => !cancelled && setError(reason.message ?? String(reason)))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [layoutVersion])
 
   useEffect(() => {
     // Ctrl+K searches. Esc steps back one level: first the selection, then focus mode.
@@ -55,6 +55,7 @@ export default function App() {
   }, [])
 
   if (!schema) return <StatusScreen title="No schema data" detail="Generate it from sql/database.sql, then reload:" command="npm run parse" />
+  if (schema && !supported) return <StatusScreen title="Schema data is out of date" detail="Regenerate it from sql/database.sql, then reload:" command="npm run parse" />
   if (!graph) return <StatusScreen title="No tables found" detail="The parser found no tables in the SQL file. Check the report printed by:" command="npm run parse" />
   if (error) return <StatusScreen title="The layout could not be computed" detail={error} />
   if (!layout) return <StatusScreen busy title="Arranging tables" detail={`${graph.cards.length} tables, ${graph.links.length} relationships`} />

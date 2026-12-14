@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Background, BackgroundVariant, MiniMap, Position, ReactFlow, useNodesState } from '@xyflow/react'
 import { useViewStore } from '../store/useViewStore.js'
-import { cardHeight } from '../utils/graph.js'
+import { cardHeight, rowCenter } from '../utils/graph.js'
 import { activeItem } from '../utils/highlight.js'
 import { isTyping } from '../utils/keyboard.js'
-import { placeCards } from '../utils/positions.js'
-import { MAX_ZOOM, MIN_ZOOM, useFitAll } from '../utils/view.js'
+import { placeCards, placeModules } from '../utils/positions.js'
+import { MAX_ZOOM, MIN_ZOOM, useFitAll, useStartView } from '../utils/view.js'
+import ClusterBoxes from './ClusterBoxes.jsx'
 import CanvasToolbar from './CanvasToolbar.jsx'
 import EdgeMarkers from './EdgeMarkers.jsx'
 import FocusBar from './FocusBar.jsx'
@@ -13,47 +14,55 @@ import Legend from './Legend.jsx'
 import RelationEdge from './RelationEdge.jsx'
 import TableNode from './TableNode.jsx'
 import { useCamera, useCanvasView } from './useCanvasView.js'
+import { useEdges } from './useEdges.js'
 
 // Defined outside the component so React Flow does not re-register them.
 const nodeTypes = { table: TableNode }
 const edgeTypes = { relation: RelationEdge }
 
+// Static anchors let lines be drawn to cards that are off screen and not mounted.
+function handlesOf(card, expanded) {
+  const handles = []
+  const anchor = (type, column) => {
+    const source = type === 'source'
+    handles.push({
+      id: column,
+      type,
+      position: source ? Position.Right : Position.Left,
+      x: source ? card.width - 1 : 0,
+      y: rowCenter(card, column, expanded),
+      width: 1,
+      height: 1,
+    })
+  }
+  for (const column of card.columns) {
+    if (column.primaryKey || card.referenced.includes(column.name)) anchor('source', column.name)
+    if (column.foreignKey) anchor('target', column.name)
+  }
+  return handles
+}
+
 function makeNode(card, position, home, expanded) {
-  const height = cardHeight(card, expanded)
   return {
     id: card.id,
     type: 'table',
     position,
     width: card.width,
-    height,
+    height: cardHeight(card, expanded),
     // An expanded card must cover any line that runs behind it.
     zIndex: expanded ? 1 : 0,
     data: { card, expanded, home },
-    // Lets edges be drawn to cards that are off screen and therefore not mounted.
-    handles: [
-      { type: 'target', position: Position.Left, x: 0, y: 16, width: 1, height: 1 },
-      { type: 'source', position: Position.Right, x: card.width - 1, y: 16, width: 1, height: 1 },
-    ],
+    handles: handlesOf(card, expanded),
     ariaLabel: `Table ${card.name}`,
   }
 }
-
-const makeEdges = (links, routes) =>
-  links.map((link) => ({
-    id: link.id,
-    type: 'relation',
-    source: link.parent,
-    target: link.child,
-    data: { link, route: routes[link.id] },
-    focusable: false,
-    selectable: false,
-  }))
 
 export default function Canvas({ graph, layout, catalog }) {
   const container = useRef(null)
   const { view, isFocusView } = useCanvasView(graph, layout)
   const [nodes, setNodes, onNodesChange] = useNodesState([])
-  const edges = useMemo(() => makeEdges(view.links, view.routes), [view])
+  const edges = useEdges(view)
+  const setHoveredEdge = useViewStore((state) => state.setHoveredEdge)
   const expanded = useViewStore((state) => state.expanded)
   const dragged = useViewStore((state) => state.dragged)
   const savePositions = useViewStore((state) => state.savePositions)
@@ -63,12 +72,15 @@ export default function Canvas({ graph, layout, catalog }) {
   const clearSelection = useViewStore((state) => state.clearSelection)
   const item = useViewStore(activeItem)
   const fitAll = useFitAll()
+  const startView = useStartView(graph.clusters, container)
   const isDragging = useRef(false)
 
   // Only cards whose position or size changed get a new object, so the rest do not re-render.
   useEffect(() => {
-    // Saved positions belong to the full diagram, not to a focus view.
-    const placed = placeCards(view.cards, view.positions, isFocusView ? {} : dragged, expanded)
+    // Saved positions and module frames belong to the full diagram, not to a focus view.
+    const placed = isFocusView
+      ? placeCards(view.cards, view.positions, {}, expanded)
+      : placeModules(view.cards, view.positions, dragged, expanded, graph.clusters)
     setNodes((current) => {
       const previous = new Map(current.map((node) => [node.id, node]))
       return view.cards.map((card) => {
@@ -81,7 +93,7 @@ export default function Canvas({ graph, layout, catalog }) {
         return makeNode(card, position, home, isExpanded)
       })
     })
-  }, [view, isFocusView, dragged, expanded, setNodes])
+  }, [view, isFocusView, dragged, expanded, graph, setNodes])
 
   const onNodeClick = useCallback((_event, node) => select(catalog.table(node.id), { pan: false }), [catalog, select])
   const onNodeMouseEnter = useCallback(
@@ -108,13 +120,11 @@ export default function Canvas({ graph, layout, catalog }) {
     },
     [catalog, select],
   )
-  const onReset = useCallback(() => {
-    resetLayout()
-    requestAnimationFrame(fitAll)
-  }, [resetLayout, fitAll])
+  const onEdgeMouseEnter = useCallback((_event, edge) => setHoveredEdge(edge.id), [setHoveredEdge])
+  const onEdgeMouseLeave = useCallback(() => setHoveredEdge(null), [setHoveredEdge])
 
   const ready = nodes.length === view.cards.length && nodes.every((node) => node.data.home === view.positions[node.id])
-  useCamera({ view, isFocusView, ready, container })
+  useCamera({ view, isFocusView, ready, container, startView })
 
   useEffect(() => {
     const onKey = (event) => {
@@ -146,8 +156,10 @@ export default function Canvas({ graph, layout, catalog }) {
       onNodeDragStart={onNodeDragStart}
       onNodeDragStop={onNodeDragStop}
       onPaneClick={clearSelection}
+      onEdgeMouseEnter={onEdgeMouseEnter}
+      onEdgeMouseLeave={onEdgeMouseLeave}
       onKeyDown={onKeyDown}
-      onInit={() => requestAnimationFrame(fitAll)}
+      onInit={() => requestAnimationFrame(startView)}
       attributionPosition="bottom-left"
       forceColorMode="dark"
       minZoom={MIN_ZOOM}
@@ -158,9 +170,10 @@ export default function Canvas({ graph, layout, catalog }) {
       zoomOnDoubleClick={false}
     >
       <EdgeMarkers />
+      {!isFocusView && <ClusterBoxes clusters={graph.clusters} nodes={nodes} />}
       <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="#1f1f23" />
       <Legend tableCount={graph.cards.length} relationshipCount={graph.links.length} />
-      <CanvasToolbar onReset={onReset} />
+      <CanvasToolbar onReset={resetLayout} />
       <FocusBar catalog={catalog} />
       <MiniMap pannable zoomable nodeColor={minimapColor} nodeBorderRadius={2} maskColor="rgba(0, 0, 0, 0.7)" ariaLabel="Minimap" />
     </ReactFlow>

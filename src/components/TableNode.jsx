@@ -30,10 +30,6 @@ function TableNode({ data }) {
 
   return (
     <div className={`card${role ? ` is-${role}` : ''}${overview ? ' is-overview' : ''}`} style={{ width: card.width }}>
-      {/* Edges compute their own end points; the handles only let React Flow draw them. */}
-      <Handle type="target" position={Position.Left} isConnectable={false} />
-      <Handle type="source" position={Position.Right} isConnectable={false} />
-
       <div className="card-header" title={card.id}>
         {card.schema && <span className="card-schema">{card.schema}.</span>}
         <span className="card-name">{card.name}</span>
@@ -42,6 +38,11 @@ function TableNode({ data }) {
       <div className="card-body">
         {visibleColumns(card, expanded).map((column) => (
           <div className={column.name === match ? 'card-row is-match' : 'card-row'} key={column.name} title={columnTitle(column)}>
+            {/* One anchor per key column, so each line starts and ends on its own row. */}
+            {(column.primaryKey || card.referenced.includes(column.name)) && (
+              <Handle type="source" id={column.name} position={Position.Right} isConnectable={false} />
+            )}
+            {column.foreignKey && <Handle type="target" id={column.name} position={Position.Left} isConnectable={false} />}
             <span className="card-key">
               {column.primaryKey && <KeyRound size={11} strokeWidth={2} aria-label="primary key" />}
               {column.foreignKey && <Link2 size={11} strokeWidth={2} aria-label="foreign key" />}

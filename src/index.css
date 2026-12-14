@@ -14,7 +14,7 @@
   --card-text: #18181b;
   --card-muted: #52525b;
 
-  --edge: #66666f;
+  --edge: #71717a;
   --focus: #e4e4e7;
   /* The only colour: selection and read/write markers. */
   --accent: #e0952b;
@@ -72,6 +72,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-schema { color: var(--card-muted); font-weight: 400; }
 .card-name { overflow: hidden; text-overflow: ellipsis; }
 .card-row {
+  position: relative;
   height: 24px;
   display: flex;
   align-items: center;
@@ -133,8 +134,39 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.is-write .card-tag, .card.is-both .card-tag { color: var(--card-text); }
 .card-name { min-width: 0; }
 .react-flow__edge-path { transition: opacity var(--transition), stroke var(--transition); }
-.react-flow__edge-path.edge-dim { opacity: 0.2; }
-.react-flow__edge-path.edge-lit { stroke: #e4e4e7; stroke-width: 1.5; }
+/* Lines keep their width on screen, or they fade away when zoomed out. */
+.react-flow__edge-path { vector-effect: non-scaling-stroke; }
+.react-flow__edge.edge-dim { opacity: 0.2; }
+.react-flow__edge.edge-faint { opacity: 0.15; }
+.react-flow__edge.edge-lit .react-flow__edge-path { stroke: #e4e4e7; stroke-width: 1.5; }
+/* Lines can be pointed at for their label, except while hover itself lit them. */
+.react-flow__edge.inactive { pointer-events: visibleStroke; }
+.react-flow__edge.is-passive { pointer-events: none; }
+.react-flow__edge.is-passive * { pointer-events: none; }
+.edge-label {
+  position: absolute;
+  z-index: 1001;
+  padding: 4px 8px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  font: 11px/16px var(--mono);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Module frames sit behind cards and lines. */
+.cluster-box {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.cluster-box span { position: absolute; top: 8px; left: 12px; font-weight: 500; line-height: 1.2; color: var(--text-muted); white-space: nowrap; }
+.cluster-box.is-dim { opacity: 0.25; }
 
 .legend-access { margin-top: 4px; }
 .swatch { fill: none; stroke: var(--accent); stroke-width: 2; }
@@ -162,6 +194,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: background-color var(--transition);
 }
 .toolbar button:hover { background: var(--panel-hover); }
+.toolbar-group { display: flex; gap: 0; }
+.toolbar-group button { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.toolbar-group button[aria-pressed='true'] { background: var(--panel-hover); color: var(--text); box-shadow: inset 0 -2px var(--accent); border-radius: 4px 4px 0 0; }
 .toolbar .toolbar-zoom { width: 52px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .toolbar-divider { width: 1px; height: 16px; background: var(--panel-border); }
 .legend { padding: 8px 12px; color: var(--text-muted); font-size: 12px; }
@@ -192,15 +227,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The canvas gets narrow with both side panels open, so the floating panels give way. */
 .canvas { container-type: inline-size; }
 .toolbar kbd { font: 11px var(--mono); color: var(--text-muted); }
-@container (max-width: 900px) {
+@container (max-width: 1100px) {
   .toolbar .toolbar-label, .toolbar kbd { display: none; }
 }
-@container (max-width: 700px) {
+@container (max-width: 880px) {
   .react-flow__panel.legend { top: 52px; }
+}
+@container (max-width: 700px) {
   .react-flow__minimap { display: none; }
+  .toolbar button { padding: 0 6px; }
 }
 
 /* Panning moves one composited layer instead of repainting every card and line.
    Only while dragging: kept on, text would stay blurry after a zoom. */
 .react-flow__pane.dragging .react-flow__viewport { will-change: transform; }
-.is-large .card, .is-large .react-flow__edge-path { transition: none; }
+.is-large .card, .is-large .react-flow__edge-path, .is-large .cluster-box { transition: none; }

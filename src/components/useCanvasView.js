@@ -47,7 +47,7 @@ function afterTwoFrames(callback) {
  * Moves the camera after a focus view appears or goes, or an item is picked.
  * `ready` means the canvas already holds the cards of `view`.
  */
-export function useCamera({ view, isFocusView, ready, container }) {
+export function useCamera({ view, isFocusView, ready, container, startView }) {
   const selection = useViewStore((state) => state.selection)
   const focusTables = useFocusTables()
   const { getNode, getViewport, setViewport, setCenter } = useReactFlow()
@@ -71,6 +71,8 @@ export function useCamera({ view, isFocusView, ready, container }) {
           if (!last.isFocusView) before.current = getViewport()
           look(view.cards.map((card) => card.id))
         } else if (selection) look(selection.focus)
+        // A recomputed layout is framed like a fresh page.
+        else if (!last.isFocusView) startView()
         else if (before.current) setViewport(before.current)
         return
       }
@@ -87,5 +89,5 @@ export function useCamera({ view, isFocusView, ready, container }) {
         setCenter(node.position.x + node.width / 2, node.position.y + node.height / 2, { zoom })
       }
     })
-  }, [ready, view, isFocusView, selection, container, focusTables, getNode, getViewport, setViewport, setCenter])
+  }, [ready, view, isFocusView, selection, container, focusTables, getNode, getViewport, setViewport, setCenter, startView])
 }

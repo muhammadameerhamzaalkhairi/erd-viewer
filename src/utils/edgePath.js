@@ -1,5 +1,4 @@
-// SVG paths for relationship lines.
-import { getSmoothStepPath, Position } from '@xyflow/react'
+// Relationship lines as polylines of horizontal and vertical pieces.
 import { rowCenter } from './graph.js'
 
 const CORNER = 4
@@ -22,26 +21,25 @@ export function roundedPath(points) {
 }
 
 /**
- * Used once a card has moved away from its automatic position, because the
- * routed line no longer fits. Picks the facing sides of the two cards.
+ * Used between modules, and once a card has moved away from its automatic
+ * position. Joins the key column's row to the foreign key's row on the two sides
+ * that face each other. A node is { position, data: { card, expanded } }.
  */
-export function directPath(link, parent, child) {
+export function directPoints(link, parent, child) {
   const parentY = parent.position.y + rowCenter(parent.data.card, link.parentColumn, parent.data.expanded)
   const childY = child.position.y + rowCenter(child.data.card, link.childColumn, child.data.expanded)
   const parentLeft = parent.position.x
   const parentRight = parentLeft + parent.data.card.width
   const childLeft = child.position.x
   const childRight = childLeft + child.data.card.width
-
-  let ends
-  if (parent.id !== child.id && childLeft >= parentRight) {
-    ends = { sourceX: parentRight, sourcePosition: Position.Right, targetX: childLeft, targetPosition: Position.Left }
-  } else if (parent.id !== child.id && childRight <= parentLeft) {
-    ends = { sourceX: parentLeft, sourcePosition: Position.Left, targetX: childRight, targetPosition: Position.Right }
-  } else {
-    // Same card or stacked cards: loop around the left side.
-    const x = Math.min(parentLeft, childLeft) - LOOP
-    return roundedPath([{ x: parentLeft, y: parentY }, { x, y: parentY }, { x, y: childY }, { x: childLeft, y: childY }])
+  const step = (from, to) => {
+    const middle = (from + to) / 2
+    return [{ x: from, y: parentY }, { x: middle, y: parentY }, { x: middle, y: childY }, { x: to, y: childY }]
   }
-  return getSmoothStepPath({ ...ends, sourceY: parentY, targetY: childY, borderRadius: CORNER })[0]
+
+  if (link.parent !== link.child && childLeft >= parentRight) return step(parentRight, childLeft)
+  if (link.parent !== link.child && childRight <= parentLeft) return step(parentLeft, childRight)
+  // Same card or stacked cards: loop around the left side.
+  const x = Math.min(parentLeft, childLeft) - LOOP
+  return [{ x: parentLeft, y: parentY }, { x, y: parentY }, { x, y: childY }, { x: childLeft, y: childY }]
 }

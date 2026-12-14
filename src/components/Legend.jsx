@@ -20,7 +20,7 @@ const Swatch = ({ role }) => (
 export default function Legend({ tableCount, relationshipCount }) {
   const showAccess = useViewStore((state) => {
     const item = activeItem(state)
-    return !!item && item.kind !== 'table'
+    return !!item && item.kind !== 'table' && item.kind !== 'cluster'
   })
 
   return (

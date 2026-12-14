@@ -1,6 +1,8 @@
 // Turns schema.json into card and edge descriptions. Sizes are fixed numbers so
 // that the layout engine and the rendered cards always agree.
 
+import { adjacency, clusterTables, findHubs } from './cluster.js'
+
 export const HEADER_HEIGHT = 36
 export const ROW_HEIGHT = 24
 export const TOGGLE_HEIGHT = 24
@@ -13,14 +15,15 @@ const CHAR_WIDTH = 6.7 // JetBrains Mono at 11px
 
 const snap = (value) => Math.ceil(value / 8) * 8
 
-function cardModel(table, defaultSchema) {
-  const isKey = (column) => column.primaryKey || column.foreignKey
+function cardModel(table, defaultSchema, referenced) {
+  // A column another table points at must stay visible, or its line has no row to reach.
+  const isKey = (column) => column.primaryKey || column.foreignKey || referenced.has(column.name)
   const collapsible = table.columns.length > COLLAPSE_ABOVE
   let columns = table.columns
   let collapsedCount = columns.length
   if (collapsible) {
     // Keys go first so that rows do not move when the card is expanded.
-    const rank = (column) => (column.primaryKey ? 0 : column.foreignKey ? 1 : 2)
+    const rank = (column) => (column.primaryKey ? 0 : column.foreignKey ? 1 : referenced.has(column.name) ? 2 : 3)
     columns = [...table.columns].sort((a, b) => rank(a) - rank(b))
     collapsedCount = columns.filter(isKey).length || PREVIEW_ROWS
   }
@@ -35,6 +38,7 @@ function cardModel(table, defaultSchema) {
     collapsible,
     collapsedCount,
     width,
+    referenced: [...referenced],
   }
 }
 
@@ -52,7 +56,9 @@ export function rowCenter(card, columnName, expanded) {
 
 export function buildGraph(schema) {
   const defaultSchema = { tsql: 'dbo', postgres: 'public' }[schema.dialect] ?? null
-  const cards = schema.tables.map((table) => cardModel(table, defaultSchema))
+  const referenced = new Map(schema.tables.map((table) => [table.id, new Set()]))
+  for (const { to } of schema.relationships) for (const column of to.columns) referenced.get(to.table)?.add(column)
+  const cards = schema.tables.map((table) => cardModel(table, defaultSchema, referenced.get(table.id)))
   // "parent" is the referenced table, "child" the table holding the foreign key.
   const links = schema.relationships.map((relationship) => ({
     id: relationship.id,
@@ -60,12 +66,21 @@ export function buildGraph(schema) {
     parentColumn: relationship.to.columns[0],
     child: relationship.from.table,
     childColumn: relationship.from.columns[0],
+    parentColumns: relationship.to.columns,
+    childColumns: relationship.from.columns,
     oneToOne: relationship.cardinality === '1:1',
   }))
   // Saved positions are only reused for the same set of tables.
   let hash = 0
   for (const char of cards.map((c) => c.id).join('|')) hash = (hash * 31 + char.charCodeAt(0)) | 0
-  return { cards, links, fingerprint: (hash >>> 0).toString(36) }
+  const clusters = clusterTables(cards, links)
+  const clusterOf = new Map(clusters.flatMap((cluster) => cluster.tables.map((id) => [id, cluster.id])))
+  const hubs = new Set(findHubs(adjacency(cards.map((card) => card.id), links)))
+  for (const link of links) {
+    link.cross = clusterOf.get(link.parent) !== clusterOf.get(link.child)
+    link.hub = hubs.has(link.parent) || hubs.has(link.child)
+  }
+  return { cards, links, clusters, fingerprint: (hash >>> 0).toString(36) }
 }
 
 const OVERVIEW_MAX_FONT = 34

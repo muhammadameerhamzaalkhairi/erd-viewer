@@ -6,29 +6,29 @@ const SHARED_OPTIONS = {
   'elk.algorithm': 'layered',
   'elk.direction': 'RIGHT',
   'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.spacing.nodeNode': '32',
-  'elk.spacing.edgeNode': '16',
-  'elk.spacing.edgeEdge': '8',
-  'elk.layered.spacing.nodeNodeBetweenLayers': '96',
-  'elk.layered.spacing.edgeNodeBetweenLayers': '24',
-  'elk.layered.spacing.edgeEdgeBetweenLayers': '8',
+  'elk.spacing.nodeNode': '60',
+  'elk.spacing.edgeNode': '24',
+  'elk.spacing.edgeEdge': '12',
+  'elk.layered.spacing.nodeNodeBetweenLayers': '120',
+  'elk.layered.spacing.edgeNodeBetweenLayers': '32',
+  'elk.layered.spacing.edgeEdgeBetweenLayers': '12',
+  'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
   'elk.separateConnectedComponents': 'true',
+  // Applies when a group holds tables with no lines between them.
+  'elk.aspectRatio': '1.6',
 }
 
-// Chosen by measurement. The first set gives fewer crossings and a compact shape,
-// but its cost grows steeply: 19 s at 150 tables, against 0.3 s for the second.
+// Modules are small, so they can afford a thorough search. The cost grows steeply,
+// so a focus view of most of a large schema falls back to the quick settings.
 const QUALITY_OPTIONS = {
-  'elk.layered.thoroughness': '20',
+  'elk.layered.thoroughness': '40',
   'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
-  'elk.layered.layering.strategy': 'COFFMAN_GRAHAM',
-  'elk.layered.layering.coffmanGraham.layerBound': '5',
 }
 const FAST_OPTIONS = {
   'elk.layered.thoroughness': '5',
   'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
-  'elk.layered.layering.strategy': 'NETWORK_SIMPLEX',
 }
-const LARGE_SCHEMA = 90
+const LARGE_GRAPH = 60
 
 export function toElkGraph(cards, links, options = {}) {
   const byId = new Map(cards.map((card) => [card.id, card]))
@@ -59,7 +59,7 @@ export function toElkGraph(cards, links, options = {}) {
     ports: [...ports.get(card.id).values()],
     layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
   }))
-  const tuning = cards.length > LARGE_SCHEMA ? FAST_OPTIONS : QUALITY_OPTIONS
+  const tuning = cards.length > LARGE_GRAPH ? FAST_OPTIONS : QUALITY_OPTIONS
   return { id: 'root', layoutOptions: { ...SHARED_OPTIONS, ...tuning, ...options }, children, edges }
 }
 

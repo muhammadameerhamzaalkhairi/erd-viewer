@@ -1,10 +1,11 @@
 import { PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
+import ClusterDetail from './ClusterDetail.jsx'
 import ModuleDetail from './ModuleDetail.jsx'
 import PanelResizer from './PanelResizer.jsx'
 import TableDetail from './TableDetail.jsx'
 
-const KIND_NAMES = { table: 'Table', view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger' }
+const KIND_NAMES = { cluster: 'Module', table: 'Table', view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger' }
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Everything about the locked item. Hover does not change it. */
@@ -25,7 +26,7 @@ export default function DetailPanel({ catalog }) {
     )
   }
 
-  const Body = selection.kind === 'table' ? TableDetail : ModuleDetail
+  const Body = { table: TableDetail, cluster: ClusterDetail }[selection.kind] ?? ModuleDetail
   return (
     <aside className="detail" style={{ width }} aria-label={`${KIND_NAMES[selection.kind]} details`}>
       <PanelResizer side="right" label="Resize details" width={width} min={320} max={720} onChange={(detailWidth) => setPanels({ detailWidth })} />

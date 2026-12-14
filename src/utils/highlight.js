@@ -14,11 +14,19 @@ export function roleOf(state, tableId) {
   return role === 'selected' && !state.selection ? 'hovered' : role
 }
 
-export function toneOf(state, parent, child) {
+/**
+ * 'lit' | 'dim' | 'faint' | 'hidden' | null for one relationship line. Lit wins
+ * over everything, so what is being pointed at is always fully visible.
+ */
+export function edgeTone(state, link) {
+  if (state.hoveredEdge === link.id) return 'lit'
   const item = activeItem(state)
-  if (!item) return null
-  // A table lights its own lines; a routine lights lines between tables it uses.
-  const lit = item.kind === 'table' ? parent === item.id || child === item.id : !!(item.roles[parent] && item.roles[child])
-  if (lit) return 'edge-lit'
-  return dims(state, item) ? 'edge-dim' : null
+  // A table lights its own lines; anything else lights lines between its tables.
+  const lit = item && (item.kind === 'table' ? link.parent === item.id || link.child === item.id : !!(item.roles[link.parent] && item.roles[link.child]))
+  if (lit) return 'lit'
+  // A focus view is small and was asked for, so it shows every line.
+  const mode = state.focus ? 'all' : state.panels.edgeMode
+  if (mode === 'hover' || (mode === 'smart' && link.hub)) return 'hidden'
+  if (mode === 'smart' && link.cross) return 'faint'
+  return item && dims(state, item) ? 'dim' : null
 }

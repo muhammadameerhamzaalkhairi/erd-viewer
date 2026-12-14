@@ -35,7 +35,7 @@ function tableRoles(module, views) {
   return roles
 }
 
-export function buildCatalog(schema) {
+export function buildCatalog(schema, clusters = []) {
   const defaultSchema = { tsql: 'dbo', postgres: 'public' }[schema.dialect] ?? null
   const views = new Map(schema.views.map((view) => [view.id, view]))
   const label = (object) => (object.schema && object.schema !== defaultSchema ? `${object.schema}.${object.name}` : object.name)
@@ -63,6 +63,25 @@ export function buildCatalog(schema) {
     items.sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }))
     return { kind, title, items }
   })
+
+  if (clusters.length) {
+    const items = clusters.map((cluster) => {
+      const item = {
+        key: `cluster:${cluster.id}`,
+        kind: 'cluster',
+        id: cluster.id,
+        label: cluster.name,
+        roles: Object.fromEntries(cluster.tables.map((id) => [id, 'member'])),
+        dim: true,
+        focus: cluster.tables,
+        object: cluster,
+      }
+      byId.set(item.key, item)
+      return item
+    })
+    items.sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }))
+    folders.unshift({ kind: 'cluster', title: 'Modules', items })
+  }
 
   /** The item for another routine this one calls. */
   const findRoutine = (id) => byId.get(`procedure:${id}`) ?? byId.get(`function:${id}`) ?? null

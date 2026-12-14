@@ -2,9 +2,10 @@
 import { create } from 'zustand'
 import { neighbourhood } from '../utils/graph.js'
 
-const storageKey = (fingerprint) => `erd:positions:${fingerprint}`
+// The version changes with the layout, so positions saved for an old one are ignored.
+const storageKey = (fingerprint) => `erd:positions:v2:${fingerprint}`
 const PANELS_KEY = 'erd:panels'
-const DEFAULT_PANELS = { sidebarWidth: 264, sidebarOpen: true, detailWidth: 440, detailOpen: true }
+const DEFAULT_PANELS = { sidebarWidth: 264, sidebarOpen: true, detailWidth: 440, detailOpen: true, edgeMode: 'smart' }
 // Stops the highlight flickering while the pointer crosses several cards.
 const HOVER_DELAY = 80
 let hoverTimer
@@ -43,6 +44,10 @@ export const useViewStore = create((set, get) => ({
   selection: null,
   // { id, depth, ids } while only one table's neighbourhood is shown.
   focus: null,
+  hoveredEdge: null,
+  setHoveredEdge: (hoveredEdge) => set({ hoveredEdge }),
+  // Raised to ask for the layout to be computed again.
+  layoutVersion: 0,
   searchOpen: false,
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   panels: readPanels(),
@@ -89,6 +94,6 @@ export const useViewStore = create((set, get) => ({
   },
   resetLayout: () => {
     writePositions(get().fingerprint, {})
-    set({ dragged: {}, expanded: {}, focus: null })
+    set((state) => ({ dragged: {}, expanded: {}, focus: null, layoutVersion: state.layoutVersion + 1 }))
   },
 }))

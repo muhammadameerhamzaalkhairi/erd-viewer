@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { ChevronRight, Eye, PanelLeftClose, PanelLeftOpen, Search, SquareFunction, SquareTerminal, Table2, X, Zap } from 'lucide-react'
+import { Boxes, ChevronRight, Eye, PanelLeftClose, PanelLeftOpen, Search, SquareFunction, SquareTerminal, Table2, X, Zap } from 'lucide-react'
 import { filterFolders } from '../data/catalog.js'
 import { useViewStore } from '../store/useViewStore.js'
 import PanelResizer from './PanelResizer.jsx'
 
-const ICONS = { table: Table2, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap }
+const ICONS = { cluster: Boxes, table: Table2, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap }
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
 // Memoised so that choosing one item does not redraw the other 180.
@@ -48,7 +48,7 @@ function onTreeKeyDown(event) {
 
 export default function Sidebar({ catalog }) {
   const [query, setQuery] = useState('')
-  const [open, setOpen] = useState({ table: true })
+  const [open, setOpen] = useState({ cluster: true, table: true })
   const selection = useViewStore((state) => state.selection)
   const select = useViewStore((state) => state.select)
   const setHover = useViewStore((state) => state.setHover)

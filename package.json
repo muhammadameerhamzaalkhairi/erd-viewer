@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "parse": "node scripts/parse-sql.js",
+    "layout:metrics": "node scripts/layout-metrics.js",
     "test": "node --test \"scripts/test/*.test.js\""
   },
   "dependencies": {

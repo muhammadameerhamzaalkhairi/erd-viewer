@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildCatalog } from '../../src/data/catalog.js'
 import { neighbourhood } from '../../src/utils/graph.js'
-import { roleOf, toneOf } from '../../src/utils/highlight.js'
+import { edgeTone, roleOf } from '../../src/utils/highlight.js'
 import { parseSql } from '../parser/parse.js'
 
 // a <- b <- c <- d, and e on its own.
@@ -20,7 +20,8 @@ GO
 const catalog = buildCatalog(schema)
 const links = schema.relationships.map((r) => ({ parent: r.to.table, child: r.from.table }))
 const table = catalog.table('dbo.b')
-const idle = { hover: null, selection: null, focus: null }
+const idle = { hover: null, selection: null, focus: null, hoveredEdge: null, panels: { edgeMode: 'all' } }
+const line = (parent, child) => ({ id: `${parent}-${child}`, parent: `dbo.${parent}`, child: `dbo.${child}` })
 
 test('neighbourhoods grow one foreign key at a time, in both directions', () => {
   assert.deepEqual([...neighbourhood(links, 'dbo.b', 1)].sort(), ['dbo.a', 'dbo.b', 'dbo.c'])
@@ -31,8 +32,8 @@ test('neighbourhoods grow one foreign key at a time, in both directions', () => 
 test('hovering a table lights its relatives and dims the rest', () => {
   const state = { ...idle, hover: table }
   assert.deepEqual(['a', 'b', 'c', 'd'].map((t) => roleOf(state, `dbo.${t}`)), ['related', 'hovered', 'related', 'dim'])
-  assert.equal(toneOf(state, 'dbo.a', 'dbo.b'), 'edge-lit')
-  assert.equal(toneOf(state, 'dbo.c', 'dbo.d'), 'edge-dim')
+  assert.equal(edgeTone(state, line('a', 'b')), 'lit')
+  assert.equal(edgeTone(state, line('c', 'd')), 'dim')
 })
 
 test('a locked selection wins over hover', () => {
@@ -44,7 +45,7 @@ test('a locked selection wins over hover', () => {
 test('the focused table dims nothing', () => {
   const state = { ...idle, selection: table, focus: { id: 'dbo.b' } }
   assert.equal(roleOf(state, 'dbo.d'), null)
-  assert.equal(toneOf(state, 'dbo.c', 'dbo.d'), null)
+  assert.equal(edgeTone(state, line('c', 'd')), null)
 })
 
 test('table details list both directions and who uses the table', () => {
