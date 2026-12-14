@@ -25,6 +25,16 @@ SQL Server, MySQL and PostgreSQL scripts are recognised automatically. Remove an
 
 The report compares the parsed counts with a second, independent count and lists everything the parser could not resolve. Read its warnings before relying on the diagram.
 
+## Share it as a single file
+
+```bash
+npm run build:single
+```
+
+This parses `sql/database.sql` and writes `dist/erd-explorer.html`. Copy that one file anywhere and open it by double-click: it needs no server, no internet and no installation.
+
+The file contains your table structure and the full SQL of every view, procedure, function and trigger, so share it only with people who may see them. `npm run build` empties `dist/`, so build the single file again afterwards if you need it.
+
 ## Using the explorer
 
 | To | Do this |
@@ -48,6 +58,7 @@ Tables a routine reads are outlined, tables it writes are filled, and tables it 
 | `npm run parse` | Builds `src/data/schema.json` from the SQL script |
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Builds the app into `dist/` |
+| `npm run build:single` | Parses, then builds the one-file version |
 | `npm run preview` | Serves the built app |
 | `npm test` | Runs the tests |
 | `npm run lint` | Checks the code |
@@ -57,6 +68,8 @@ To parse another file without replacing the default one:
 ```bash
 node scripts/parse-sql.js path/to/input.sql src/data/schema.json
 ```
+
+`npm run build:single` always parses `sql/database.sql` again.
 
 ## Project layout
 
