@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Background, BackgroundVariant, MiniMap, Position, ReactFlow, useNodesState } from '@xyflow/react'
 import { useViewStore } from '../store/useViewStore.js'
 import { cardHeight } from '../utils/graph.js'
 import { placeCards } from '../utils/positions.js'
-import { MAX_ZOOM, MIN_ZOOM, useFitAll } from '../utils/view.js'
+import { MAX_ZOOM, MIN_ZOOM, useFitAll, useFocusTables } from '../utils/view.js'
 import CanvasToolbar from './CanvasToolbar.jsx'
 import EdgeMarkers from './EdgeMarkers.jsx'
 import Legend from './Legend.jsx'
@@ -51,6 +51,26 @@ export default function Canvas({ graph, layout }) {
   const savePositions = useViewStore((state) => state.savePositions)
   const resetLayout = useViewStore((state) => state.resetLayout)
   const fitAll = useFitAll()
+  const focusTables = useFocusTables()
+  const selection = useViewStore((state) => state.selection)
+  const clearSelection = useViewStore((state) => state.clearSelection)
+  const container = useRef(null)
+
+  // Bring the chosen tables into view. Waiting two frames lets the canvas take
+  // its new width first, because the detail panel may have just opened.
+  useEffect(() => {
+    if (!selection) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const { clientWidth, clientHeight } = container.current
+        focusTables(Object.keys(selection.roles), clientWidth, clientHeight)
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [selection, focusTables])
+
+  const roles = selection?.roles
+  const minimapColor = useCallback((node) => (roles?.[node.id] ? 'var(--accent)' : '#71717a'), [roles])
 
   // Only cards whose position or size changed get a new object, so the rest do not re-render.
   useEffect(() => {
@@ -81,6 +101,8 @@ export default function Canvas({ graph, layout }) {
 
   return (
     <ReactFlow
+      ref={container}
+      onPaneClick={clearSelection}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
@@ -101,7 +123,7 @@ export default function Canvas({ graph, layout }) {
       <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="#1f1f23" />
       <Legend tableCount={graph.cards.length} relationshipCount={graph.links.length} />
       <CanvasToolbar onReset={onReset} />
-      <MiniMap pannable zoomable nodeColor="#71717a" nodeBorderRadius={2} maskColor="rgba(0, 0, 0, 0.7)" ariaLabel="Minimap" />
+      <MiniMap pannable zoomable nodeColor={minimapColor} nodeBorderRadius={2} maskColor="rgba(0, 0, 0, 0.7)" ariaLabel="Minimap" />
     </ReactFlow>
   )
 }

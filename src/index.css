@@ -16,6 +16,8 @@
 
   --edge: #66666f;
   --focus: #e4e4e7;
+  /* The only colour: selection and read/write markers. */
+  --accent: #e0952b;
 
   --ui: 'Inter', system-ui, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
@@ -54,6 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 4px;
   color: var(--card-text);
   position: relative;
+  transition: opacity var(--transition);
 }
 .card-header {
   height: 36px;
@@ -114,6 +117,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow: hidden;
   pointer-events: none;
 }
+
+/* Selection. Reads are outlined, writes are filled, so they differ without colour alone. */
+.card.is-dim { opacity: 0.22; }
+.card.is-selected, .card.is-read, .card.is-via, .card.is-write, .card.is-both, .card.is-fires { outline: 2px solid var(--accent); outline-offset: 1px; }
+.card.is-via { outline-style: dashed; }
+.card.is-overview { outline-width: 8px; }
+.card.is-write .card-header, .card.is-both .card-header,
+.card.is-write .card-overview, .card.is-both .card-overview { background: var(--accent); }
+.card-tag { margin-left: auto; padding-left: 8px; flex: none; font: 600 10px/16px var(--ui); color: var(--card-muted); }
+.card.is-write .card-tag, .card.is-both .card-tag { color: var(--card-text); }
+.card-name { min-width: 0; }
+.react-flow__edge-path { transition: opacity var(--transition), stroke var(--transition); }
+.react-flow__edge-path.edge-dim { opacity: 0.2; }
+.react-flow__edge-path.edge-lit { stroke: #d4d4d8; stroke-width: 1.5; }
+
+.legend-access { margin-top: 4px; }
+.swatch { fill: none; stroke: var(--accent); stroke-width: 2; }
+.swatch.is-via { stroke-dasharray: 4 3; }
+.swatch.is-write { fill: var(--accent); }
 
 /* Floating panels */
 .toolbar, .legend {

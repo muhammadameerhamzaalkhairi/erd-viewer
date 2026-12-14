@@ -1,0 +1,130 @@
+import { memo, useEffect, useRef, useState } from 'react'
+import { ChevronRight, Eye, PanelLeftClose, PanelLeftOpen, Search, SquareFunction, SquareTerminal, Table2, X, Zap } from 'lucide-react'
+import { filterFolders } from '../data/catalog.js'
+import { useViewStore } from '../store/useViewStore.js'
+import PanelResizer from './PanelResizer.jsx'
+
+const ICONS = { table: Table2, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap }
+const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
+
+// Memoised so that choosing one item does not redraw the other 180.
+const Item = memo(function Item({ item, selected, onSelect }) {
+  const ref = useRef(null)
+  const Icon = ICONS[item.kind]
+  // An item can be chosen from the detail panel, so bring it into view.
+  useEffect(() => {
+    if (selected) ref.current.scrollIntoView({ block: 'nearest' })
+  }, [selected])
+
+  return (
+    <li>
+      <button ref={ref} type="button" className="tree-row tree-item" aria-current={selected || undefined} title={item.label} onClick={() => onSelect(item)}>
+        <Icon {...icon} />
+        <span>{item.label}</span>
+      </button>
+    </li>
+  )
+})
+
+/** Up and down move between rows; left and right close and open a folder. */
+function onTreeKeyDown(event) {
+  const row = event.target.closest('.tree-row')
+  if (!row) return
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const rows = [...event.currentTarget.querySelectorAll('.tree-row')]
+    rows[rows.indexOf(row) + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+    event.preventDefault()
+  } else if (row.ariaExpanded && (event.key === 'ArrowLeft') === (row.ariaExpanded === 'true') && event.key.startsWith('Arrow')) {
+    row.click()
+    event.preventDefault()
+  }
+}
+
+export default function Sidebar({ catalog }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState({ table: true })
+  const selection = useViewStore((state) => state.selection)
+  const select = useViewStore((state) => state.select)
+  const panels = useViewStore((state) => state.panels)
+  const setPanels = useViewStore((state) => state.setPanels)
+  const searching = query.trim() !== ''
+  const folders = filterFolders(catalog.folders, query)
+
+  // Show the folder of an item that was chosen elsewhere.
+  const [shownSelection, setShownSelection] = useState(null)
+  if (selection !== shownSelection) {
+    setShownSelection(selection)
+    if (selection && !open[selection.kind]) setOpen({ ...open, [selection.kind]: true })
+  }
+
+  if (!panels.sidebarOpen) {
+    return (
+      <nav className="sidebar-rail" aria-label="Explorer">
+        <button type="button" className="icon-button" onClick={() => setPanels({ sidebarOpen: true })} aria-label="Show explorer" title="Show explorer">
+          <PanelLeftOpen {...icon} />
+        </button>
+      </nav>
+    )
+  }
+
+  return (
+    <nav className="sidebar" style={{ width: panels.sidebarWidth }} aria-label="Explorer">
+      <div className="panel-header">
+        <span className="panel-title">Explorer</span>
+        <button type="button" className="icon-button" onClick={() => setPanels({ sidebarOpen: false })} aria-label="Hide explorer" title="Hide explorer">
+          <PanelLeftClose {...icon} />
+        </button>
+      </div>
+
+      <div className="search">
+        <Search {...icon} />
+        <input
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            // Esc clears the text first; a second Esc clears the selection.
+            if (event.key === 'Escape' && query) {
+              event.stopPropagation()
+              setQuery('')
+            }
+          }}
+          placeholder="Filter by name"
+          aria-label="Filter by name"
+          spellCheck={false}
+        />
+        {query && (
+          <button type="button" className="icon-button" onClick={() => setQuery('')} aria-label="Clear filter" title="Clear filter">
+            <X {...icon} />
+          </button>
+        )}
+      </div>
+
+      <div className="tree" onKeyDown={onTreeKeyDown}>
+        {folders.map((folder, index) => {
+          const total = catalog.folders[index].items.length
+          const expanded = searching ? folder.items.length > 0 : !!open[folder.kind]
+          return (
+            <section key={folder.kind}>
+              <button type="button" className="tree-row tree-folder" aria-expanded={expanded} onClick={() => setOpen({ ...open, [folder.kind]: !expanded })}>
+                <ChevronRight {...icon} className="chevron" />
+                <span>{folder.title}</span>
+                <span className="count">{searching ? `${folder.items.length} of ${total}` : total}</span>
+              </button>
+              {expanded && (
+                <ul>
+                  {folder.items.map((item) => (
+                    <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+        {searching && folders.every((folder) => !folder.items.length) && <p className="tree-empty">Nothing matches “{query.trim()}”.</p>}
+      </div>
+
+      <PanelResizer side="left" label="Resize explorer" width={panels.sidebarWidth} min={200} max={480} onChange={(sidebarWidth) => setPanels({ sidebarWidth })} />
+    </nav>
+  )
+}

@@ -8,6 +8,11 @@ import { cardHeight, overviewLabel, visibleColumns } from '../utils/graph.js'
 const OVERVIEW_ZOOM = 0.45
 const isOverview = (state) => state.transform[2] < OVERVIEW_ZOOM
 
+const ROLE_TAGS = { read: 'read', via: 'read via view', write: 'write', both: 'read, write', fires: 'fires on' }
+
+/** How the current selection affects one table. */
+const roleOf = (selection, id) => selection?.roles[id] ?? (selection?.dim ? 'dim' : null)
+
 function columnTitle(column) {
   const facts = [column.nullable ? 'nullable' : 'not null']
   if (column.primaryKey) facts.unshift('primary key')
@@ -19,11 +24,13 @@ function TableNode({ data }) {
   const { card, expanded } = data
   const overview = useViewportStore(isOverview)
   const toggleExpanded = useViewStore((state) => state.toggleExpanded)
+  // Selecting a string means only cards whose own state changes are redrawn.
+  const role = useViewStore((state) => roleOf(state.selection, card.id))
   const hidden = card.columns.length - card.collapsedCount
   const label = overview && overviewLabel(card.name, card.width, cardHeight(card, expanded))
 
   return (
-    <div className="card" style={{ width: card.width }}>
+    <div className={`card${role ? ` is-${role}` : ''}${overview ? ' is-overview' : ''}`} style={{ width: card.width }}>
       {/* Edges compute their own end points; the handles only let React Flow draw them. */}
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Handle type="source" position={Position.Right} isConnectable={false} />
@@ -31,6 +38,7 @@ function TableNode({ data }) {
       <div className="card-header" title={card.id}>
         {card.schema && <span className="card-schema">{card.schema}.</span>}
         <span className="card-name">{card.name}</span>
+        {ROLE_TAGS[role] && <span className="card-tag">{ROLE_TAGS[role]}</span>}
       </div>
       <div className="card-body">
         {visibleColumns(card, expanded).map((column) => (

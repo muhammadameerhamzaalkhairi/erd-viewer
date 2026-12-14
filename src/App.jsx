@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import Canvas from './components/Canvas.jsx'
+import DetailPanel from './components/DetailPanel.jsx'
+import Sidebar from './components/Sidebar.jsx'
 import StatusScreen from './components/StatusScreen.jsx'
+import { buildCatalog } from './data/catalog.js'
 import { schema } from './data/loadSchema.js'
 import { useViewStore } from './store/useViewStore.js'
 import { createElk } from './utils/elkClient.js'
@@ -9,6 +12,7 @@ import { buildGraph } from './utils/graph.js'
 import { computeLayout } from './utils/layout.js'
 
 const graph = schema?.tables?.length ? buildGraph(schema) : null
+const catalog = graph ? buildCatalog(schema) : null
 
 export default function App() {
   const [layout, setLayout] = useState(null)
@@ -29,6 +33,12 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const onKeyDown = (event) => event.key === 'Escape' && useViewStore.getState().clearSelection()
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   if (!schema) return <StatusScreen title="No schema data" detail="Generate it from sql/database.sql, then reload:" command="npm run parse" />
   if (!graph) return <StatusScreen title="No tables found" detail="The parser found no tables in the SQL file. Check the report printed by:" command="npm run parse" />
   if (error) return <StatusScreen title="The layout could not be computed" detail={error} />
@@ -36,9 +46,13 @@ export default function App() {
 
   return (
     <main className="workspace">
-      <ReactFlowProvider>
-        <Canvas graph={graph} layout={layout} />
-      </ReactFlowProvider>
+      <Sidebar catalog={catalog} />
+      <div className="canvas">
+        <ReactFlowProvider>
+          <Canvas graph={graph} layout={layout} />
+        </ReactFlowProvider>
+      </div>
+      <DetailPanel catalog={catalog} />
     </main>
   )
 }

@@ -1,5 +1,6 @@
 import { Panel } from '@xyflow/react'
 import { KeyRound, Link2 } from 'lucide-react'
+import { useViewStore } from '../store/useViewStore.js'
 import { MANY_PATH, ONE_PATH } from './EdgeMarkers.jsx'
 
 const LineEnd = ({ path }) => (
@@ -8,7 +9,16 @@ const LineEnd = ({ path }) => (
   </svg>
 )
 
+// Drawn like the card markers: outline, dashed outline, filled.
+const Swatch = ({ role }) => (
+  <svg width="20" height="12" aria-hidden="true">
+    <rect className={`swatch is-${role}`} x="1" y="1" width="18" height="10" rx="2" />
+  </svg>
+)
+
 export default function Legend({ tableCount, relationshipCount }) {
+  const showAccess = useViewStore((state) => !!state.selection?.dim)
+
   return (
     <Panel position="top-left" className="legend">
       <div className="legend-title">
@@ -20,6 +30,13 @@ export default function Legend({ tableCount, relationshipCount }) {
         <span><KeyRound size={11} strokeWidth={2} /> primary key</span>
         <span><Link2 size={11} strokeWidth={2} /> foreign key</span>
       </div>
+      {showAccess && (
+        <div className="legend-items legend-access">
+          <span><Swatch role="read" /> read</span>
+          <span><Swatch role="via" /> read via view</span>
+          <span><Swatch role="write" /> write</span>
+        </div>
+      )}
     </Panel>
   )
 }
