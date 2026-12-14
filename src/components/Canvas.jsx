@@ -7,6 +7,7 @@ import { isTyping } from '../utils/keyboard.js'
 import { placeCards, placeModules } from '../utils/positions.js'
 import { MAX_ZOOM, MIN_ZOOM, useFitAll, useStartView } from '../utils/view.js'
 import ClusterBoxes from './ClusterBoxes.jsx'
+import ApiUsageHint from './ApiUsageHint.jsx'
 import CanvasToolbar from './CanvasToolbar.jsx'
 import EdgeMarkers from './EdgeMarkers.jsx'
 import FocusBar from './FocusBar.jsx'
@@ -173,7 +174,8 @@ export default function Canvas({ graph, layout, catalog }) {
       {!isFocusView && <ClusterBoxes clusters={graph.clusters} nodes={nodes} />}
       <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="#1f1f23" />
       <Legend tableCount={graph.cards.length} relationshipCount={graph.links.length} />
-      <CanvasToolbar onReset={resetLayout} />
+      <CanvasToolbar onReset={resetLayout} hasApis={!!catalog.apis} />
+      <ApiUsageHint catalog={catalog} />
       <FocusBar catalog={catalog} />
       <MiniMap pannable zoomable nodeColor={minimapColor} nodeBorderRadius={2} maskColor="rgba(0, 0, 0, 0.7)" ariaLabel="Minimap" />
     </ReactFlow>

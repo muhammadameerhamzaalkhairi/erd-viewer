@@ -2,6 +2,7 @@ import { Focus } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
 import { LinkList, Section } from './DetailSection.jsx'
 import ItemLink from './ItemLink.jsx'
+import UsedByApis from './UsedByApis.jsx'
 
 const columns = (list) => list.join(', ')
 
@@ -126,6 +127,7 @@ export default function TableDetail({ item, catalog }) {
       <LinkList title="Read by" items={detail.readBy} />
       {detail.readViaViewBy.length > 0 && <LinkList title="Read through a view by" items={detail.readViaViewBy} />}
       {detail.triggers.length > 0 && <LinkList title="Triggers on this table" items={detail.triggers} />}
+      {catalog.apis && <UsedByApis entries={catalog.apis.byTable.get(table.id) ?? []} />}
     </>
   )
 }

@@ -186,3 +186,47 @@
 .query-code summary { cursor: pointer; font-size: 11px; line-height: 24px; color: var(--text-muted); }
 .query-code pre { margin: 0; max-height: 280px; overflow: auto; font: 11px/16px var(--mono); color: #c4c4cc; scrollbar-width: thin; }
 .query-code code { font: inherit; }
+
+/* The diagram, with the flow panel under it when open. */
+.canvas { display: flex; flex-direction: column; }
+.canvas-board { flex: 1; min-height: 0; }
+
+/* Procedures the current endpoint calls */
+.tree-item.is-used { background: var(--panel-hover); box-shadow: inset 2px 0 0 var(--accent); }
+.used-mark { flex: none; font: 600 10px/14px var(--ui); color: var(--accent); }
+.tree-item .used-mark, .tree-folder .used-mark { margin-left: auto; }
+.tree-folder .used-mark + .count { margin-left: 0; }
+
+/* Endpoints that use a table or procedure */
+.used-by, .usage-hint ul { list-style: none; margin: 0; padding: 0; }
+.used-by { max-height: 240px; overflow-y: auto; scrollbar-width: thin; }
+.used-by button, .usage-hint li { display: flex; align-items: center; gap: 8px; width: 100%; height: 24px; padding: 0 4px; font: 12px/16px var(--mono); }
+.used-by button { border: 0; border-radius: 4px; background: transparent; text-align: left; transition: background-color var(--transition); }
+.used-by button:hover { background: var(--panel-hover); }
+.used-by .route, .usage-hint .route { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.used-note { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--text-muted); }
+.usage-hint { width: 320px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px; font-size: 11px; color: var(--text-muted); pointer-events: none; }
+.usage-hint li { padding: 0; color: var(--text); }
+
+/* API Flow */
+.flow { flex: none; height: 44%; min-height: 200px; display: flex; flex-direction: column; background: var(--panel); border-top: 1px solid var(--panel-border); }
+.flow-title { margin-left: 12px; font: 400 12px/16px var(--mono); color: var(--text-muted); }
+.flow-body { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--panel-border); background: var(--canvas); scrollbar-width: thin; }
+.flow-empty { margin: 0; padding: 16px; color: var(--text-muted); }
+.flow-canvas { position: relative; }
+.flow-canvas svg { position: absolute; inset: 0; fill: none; stroke: var(--edge); stroke-width: 1; }
+.flow-canvas path.is-write { stroke: var(--accent); }
+.flow-canvas path.is-on { stroke: var(--text); stroke-width: 2; }
+.flow-canvas path.is-write.is-on { stroke: var(--accent); }
+.flow-canvas path.is-off { opacity: 0.2; }
+.canvas:has(.flow) .react-flow__minimap { transform: scale(0.6); transform-origin: bottom right; }
+.flow-node { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; overflow: hidden; border: 1px solid #52525b; border-radius: 4px; background: var(--panel); text-align: left; }
+.flow-node strong, .flow-node > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 11px/16px var(--mono); }
+.flow-node > span { font-weight: 400; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+button.flow-node:hover { border-color: var(--text); }
+.flow-procedure { border-style: dashed; border-color: var(--text-muted); }
+.flow-table { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border-color: var(--card-border); color: var(--card-text); }
+.flow-table > span { flex: none; color: var(--card-muted); }
+.flow-table.is-write { background: var(--accent); border-color: var(--accent); }
+.flow-table.is-write > span { color: var(--card-text); }
+.flow-node .verb { line-height: 12px; }

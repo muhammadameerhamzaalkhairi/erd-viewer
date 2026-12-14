@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import Canvas from './components/Canvas.jsx'
 import DetailPanel from './components/DetailPanel.jsx'
+import FlowPanel from './components/FlowPanel.jsx'
 import SearchDialog from './components/SearchDialog.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import StatusScreen from './components/StatusScreen.jsx'
@@ -20,7 +21,7 @@ const graph = supported && schema.tables.length ? buildGraph(schema) : null
 const catalog = graph ? buildCatalog(schema, graph.clusters) : null
 
 if (catalog) {
-  catalog.apis = api?.formatVersion === 1 ? buildApiCatalog(api) : null
+  catalog.apis = api?.formatVersion === 1 ? buildApiCatalog(api, catalog.findRoutine) : null
   catalog.apiProblem = api ? 'api.json is out of date. Run npm run scan:api.' : 'No API data yet. Run npm run scan:api.'
   catalog.apis?.items.forEach((item) => catalog.byId.set(item.key, item))
 }
@@ -29,6 +30,7 @@ export default function App() {
   const [layout, setLayout] = useState(null)
   const [error, setError] = useState(null)
   const searchOpen = useViewStore((state) => state.searchOpen)
+  const flowOpen = useViewStore((state) => state.flowOpen)
 
   // Layout runs when the page loads, and again for "Reset layout".
   const layoutVersion = useViewStore((state) => state.layoutVersion)
@@ -72,9 +74,12 @@ export default function App() {
     <main className="workspace">
       <Sidebar catalog={catalog} />
       <div className="canvas">
-        <ReactFlowProvider>
-          <Canvas graph={graph} layout={layout} catalog={catalog} />
-        </ReactFlowProvider>
+        <div className="canvas-board">
+          <ReactFlowProvider>
+            <Canvas graph={graph} layout={layout} catalog={catalog} />
+          </ReactFlowProvider>
+        </div>
+        {flowOpen && catalog.apis && <FlowPanel catalog={catalog} />}
       </div>
       <DetailPanel catalog={catalog} />
       {searchOpen && <SearchDialog catalog={catalog} />}

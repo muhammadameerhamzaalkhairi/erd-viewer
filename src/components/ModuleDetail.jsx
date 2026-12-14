@@ -1,6 +1,7 @@
 import CopyButton from './CopyButton.jsx'
 import { LinkList, Section } from './DetailSection.jsx'
 import SqlBlock from './SqlBlock.jsx'
+import UsedByApis from './UsedByApis.jsx'
 
 function Parameters({ parameters }) {
   return (
@@ -32,6 +33,7 @@ export default function ModuleDetail({ item, catalog }) {
         <h2>{item.label}</h2>
         <p>{module.summary}</p>
       </div>
+      {item.kind === 'procedure' && catalog.apis && <UsedByApis entries={catalog.apis.byProcedure.get(module.id) ?? []} />}
       {item.kind === 'trigger' && module.onTable && <LinkList title="Runs on" items={[catalog.table(module.onTable)]} />}
       {item.kind !== 'view' && item.kind !== 'trigger' && <Parameters parameters={module.parameters} />}
       <LinkList title="Tables read" items={tables(module.reads)} />

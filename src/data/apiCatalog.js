@@ -1,4 +1,5 @@
 // Endpoints as items that can be picked like tables and procedures, grouped by controller.
+import { endpointRoles, indexUsage } from './apiUsage.js'
 
 /** "/api/papers/{id:int:min(1)}" -> "/papers/{id}": what tells routes apart in a narrow list. */
 export const shortRoute = (route) => route.replace(/\{(\*?\w+)[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, '{$1}').replace(/^\/api(?=\/)/i, '')
@@ -7,6 +8,7 @@ const byRoute = (a, b) => a.route.localeCompare(b.route) || a.verb.localeCompare
 
 function toItem(endpoint, background) {
   const label = background ? endpoint.id : `${endpoint.verb} ${shortRoute(endpoint.route)}`
+  const roles = endpointRoles(endpoint)
   return {
     key: `endpoint:${endpoint.id}`,
     kind: 'endpoint',
@@ -16,14 +18,14 @@ function toItem(endpoint, background) {
     route: background ? null : shortRoute(endpoint.route),
     // Everything the filter can match: verb, both forms of the route, and the method.
     text: `${label} ${endpoint.route ?? ''} ${endpoint.controller ?? ''} ${endpoint.action}`.toLowerCase(),
-    roles: {},
-    dim: false,
-    focus: [],
+    roles,
+    dim: Object.keys(roles).length > 0,
+    focus: Object.keys(roles),
     object: { ...endpoint, background },
   }
 }
 
-export function buildApiCatalog(api) {
+export function buildApiCatalog(api, findRoutine = () => null) {
   const groups = []
   const controllers = new Set(api.controllers.map((c) => c.name))
   const endpoints = new Map(api.endpoints.map((e) => [e.id, e]))
@@ -37,7 +39,8 @@ export function buildApiCatalog(api) {
   // Jobs and request middleware also reach the database, but are not endpoints.
   if (api.background.length) groups.push({ key: 'background', title: 'Background', items: api.background.map((e) => toItem(e, true)) })
 
-  return { groups, count, items: groups.flatMap((g) => g.items), methods: api.methods }
+  const items = groups.flatMap((g) => g.items)
+  return { groups, count, items, methods: api.methods, ...indexUsage(items, findRoutine) }
 }
 
 /** Every word must appear, so "post paper" finds POST routes about papers. */

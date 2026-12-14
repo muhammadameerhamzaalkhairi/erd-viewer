@@ -9,7 +9,7 @@ import { cardHeight, overviewLabel, visibleColumns } from '../utils/graph.js'
 const OVERVIEW_ZOOM = 0.45
 const isOverview = (state) => state.transform[2] < OVERVIEW_ZOOM
 
-const ROLE_TAGS = { read: 'read', via: 'read via view', write: 'write', both: 'read, write', fires: 'fires on' }
+const ROLE_TAGS = { read: 'read', via: 'read via view', write: 'write', both: 'read, write', fires: 'fires on', proc: 'read via procedure', procwrite: 'write via procedure' }
 
 function columnTitle(column) {
   const facts = [column.nullable ? 'nullable' : 'not null']

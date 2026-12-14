@@ -46,6 +46,7 @@ export default function EndpointDetail({ item, catalog }) {
   const reads = unique(endpoint.tables.read, endpoint.viaProcedures.read)
   const writes = unique(endpoint.tables.write, endpoint.viaProcedures.write)
   const links = (ids) => ids.map(catalog.table).filter(Boolean)
+  const procedures = endpoint.procedures.map((id) => catalog.byId.get(`procedure:${id}`)).filter(Boolean)
 
   return (
     <>
@@ -67,6 +68,7 @@ export default function EndpointDetail({ item, catalog }) {
       <Section title="Call chain">
         <CallChain chain={endpoint.chain} apis={apis} catalog={catalog} />
       </Section>
+      {procedures.length > 0 && <LinkList title="Stored procedures" items={procedures} />}
       <LinkList title="Tables read" items={links(reads)} />
       <LinkList title="Tables written" items={links(writes)} />
     </>

@@ -6,7 +6,7 @@ import VerbBadge from './VerbBadge.jsx'
 
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
-const Endpoint = memo(function Endpoint({ item, selected, onSelect }) {
+const Endpoint = memo(function Endpoint({ item, selected, onSelect, onHover }) {
   const ref = useRef(null)
   useEffect(() => {
     if (selected) ref.current.scrollIntoView({ block: 'nearest' })
@@ -15,7 +15,13 @@ const Endpoint = memo(function Endpoint({ item, selected, onSelect }) {
 
   return (
     <li>
-      <button ref={ref} type="button" className="tree-row tree-item tree-endpoint" aria-current={selected || undefined} title={title} onClick={() => onSelect(item)}>
+      <button ref={ref} type="button" className="tree-row tree-item tree-endpoint" aria-current={selected || undefined} title={title}
+        onClick={() => onSelect(item)}
+        onMouseEnter={() => onHover(item)}
+        onMouseLeave={() => onHover(null)}
+        onFocus={() => onHover(item)}
+        onBlur={() => onHover(null)}
+      >
         {item.verb ? <VerbBadge verb={item.verb} /> : <Cog {...icon} />}
         {/* Cut at the start when too long: the end of a route is what differs. */}
         <span className="route">
@@ -27,7 +33,7 @@ const Endpoint = memo(function Endpoint({ item, selected, onSelect }) {
 })
 
 /** apis is null when there is no usable api.json; problem then says why. */
-export default function ApiTree({ apis, problem, query, selection, onSelect }) {
+export default function ApiTree({ apis, problem, query, selection, onSelect, onHover }) {
   const [open, setOpen] = useState(false)
   const [openGroups, setOpenGroups] = useState({})
   const searching = query.trim() !== ''
@@ -68,7 +74,7 @@ export default function ApiTree({ apis, problem, query, selection, onSelect }) {
                 {groupOpen && (
                   <ul>
                     {group.items.map((item) => (
-                      <Endpoint key={item.key} item={item} selected={selection?.key === item.key} onSelect={onSelect} />
+                      <Endpoint key={item.key} item={item} selected={selection?.key === item.key} onSelect={onSelect} onHover={onHover} />
                     ))}
                   </ul>
                 )}
