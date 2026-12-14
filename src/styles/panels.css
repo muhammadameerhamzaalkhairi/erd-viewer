@@ -148,3 +148,41 @@
 .levels button { width: 28px; height: 28px; border: 1px solid var(--panel-border); border-radius: 4px; background: transparent; transition: background-color var(--transition); }
 .levels button:hover { background: var(--panel-hover); }
 .levels button[aria-pressed='true'] { border-color: var(--accent); color: var(--text); }
+
+/* APIs */
+.tree-group { padding-left: 16px; }
+.tree-group[aria-expanded='true'] .chevron { transform: rotate(90deg); }
+.tree-endpoint { padding-left: 40px; }
+.tree-endpoint .route { direction: rtl; text-align: left; }
+.verb { flex: none; display: inline-block; width: 40px; border: 1px solid #52525b; border-radius: 3px; font: 600 9px/14px var(--mono); text-align: center; color: var(--text); }
+.verb-get { border-color: #52525b; color: var(--text-muted); }
+.verb-post { background: #e4e4e7; border-color: #e4e4e7; color: #18181b; }
+.verb-put, .verb-patch { background: #52525b; }
+.verb-delete { border: 1px dashed #a1a1aa; }
+.detail h2 .verb { margin-right: 4px; vertical-align: 2px; }
+.detail p.endpoint-where { font: 11px/16px var(--mono); margin-bottom: 4px; overflow-wrap: anywhere; }
+.detail p.access { font-size: 12px; }
+.detail p.facts { color: var(--text); overflow-wrap: anywhere; }
+
+/* Call chain: a line down the left joins a method to the ones it calls. */
+.chain { list-style: none; margin: 0; padding: 0; }
+.chain.is-nested { margin-left: 4px; padding-left: 8px; border-left: 1px solid #52525b; }
+.hop { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 8px 0 4px; }
+.hop-layer { font-size: 11px; color: var(--text-muted); }
+.hop-name { font: 600 12px/16px var(--mono); overflow-wrap: anywhere; }
+.hop-file { margin-left: auto; font: 11px/16px var(--mono); color: var(--text-muted); }
+.query { margin: 4px 0 8px; padding: 8px; border: 1px solid var(--panel-border); border-radius: 4px; }
+.query-header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.query-header .button { height: 24px; margin-left: auto; }
+.badge { border: 1px solid var(--text); border-radius: 3px; padding: 0 4px; font-size: 11px; line-height: 16px; }
+.badge.is-approximate { border-style: dashed; border-color: var(--text-muted); color: var(--text-muted); }
+.query-kind { font-size: 11px; color: var(--text-muted); }
+.detail p.query-note { margin-bottom: 4px; font-size: 11px; line-height: 16px; }
+.query .sql { max-height: 280px; overflow: auto; scrollbar-width: thin; }
+.query-tables { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 4px; }
+.detail p.query-tables { line-height: 20px; }
+.query-tables > span { font-size: 11px; }
+.query-code { margin-top: 4px; }
+.query-code summary { cursor: pointer; font-size: 11px; line-height: 24px; color: var(--text-muted); }
+.query-code pre { margin: 0; max-height: 280px; overflow: auto; font: 11px/16px var(--mono); color: #c4c4cc; scrollbar-width: thin; }
+.query-code code { font: inherit; }

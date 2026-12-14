@@ -7,15 +7,28 @@ export const condition = (parts, joiner = 'AND') => {
   return parts.map((p) => (topLevel(p, other) ? `(${p})` : p)).join(` ${joiner} `)
 }
 
-/** Is `word` used outside any brackets? */
-function topLevel(sql, word) {
+/** `sql` cut at every `word` that is outside any brackets. */
+function splitTop(sql, word) {
+  const parts = []
   let depth = 0
+  let start = 0
   for (let i = 0; i < sql.length; i++) {
     if (sql[i] === '(') depth++
     else if (sql[i] === ')') depth--
-    else if (depth === 0 && sql.startsWith(word, i)) return true
+    else if (depth === 0 && sql.startsWith(word, i)) {
+      parts.push(sql.slice(start, i))
+      start = i + word.length
+    }
   }
-  return false
+  return [...parts, sql.slice(start)]
+}
+
+const topLevel = (sql, word) => splitTop(sql, word).length > 1
+
+/** A long filter gets one line per AND. */
+function clause(keyword, parts) {
+  const text = condition(parts)
+  return text.length <= 72 ? `${keyword} ${text}` : `${keyword} ${splitTop(text, ' AND ').join('\n  AND ')}`
 }
 
 const indent = (sql, by = '  ') => sql.split('\n').map((line) => by + line).join('\n')
@@ -30,9 +43,9 @@ function columns(state) {
 /** FROM, JOIN, WHERE, GROUP BY and HAVING. */
 function tail(state) {
   const lines = [`FROM ${state.table} AS ${state.alias}`, ...state.joins]
-  if (state.where.length) lines.push(`WHERE ${condition(state.where)}`)
+  if (state.where.length) lines.push(clause('WHERE', state.where))
   if (state.groupBy.length) lines.push(`GROUP BY ${state.groupBy.join(', ')}`)
-  if (state.having.length) lines.push(`HAVING ${condition(state.having)}`)
+  if (state.having.length) lines.push(clause('HAVING', state.having))
   return lines
 }
 

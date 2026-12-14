@@ -7,6 +7,7 @@ const GROUPS = [
   ['procedure', 'Procedures'],
   ['function', 'Functions'],
   ['trigger', 'Triggers'],
+  ['endpoint', 'Endpoints'],
 ]
 
 export function buildSearchIndex(catalog) {
@@ -20,6 +21,7 @@ export function buildSearchIndex(catalog) {
       }
     }
   }
+  for (const item of catalog.apis?.items ?? []) entries.push({ key: item.key, group: 'endpoint', label: item.label, item })
   return entries
 }
 

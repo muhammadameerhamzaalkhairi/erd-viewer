@@ -5,7 +5,9 @@ import DetailPanel from './components/DetailPanel.jsx'
 import SearchDialog from './components/SearchDialog.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import StatusScreen from './components/StatusScreen.jsx'
+import { buildApiCatalog } from './data/apiCatalog.js'
 import { buildCatalog } from './data/catalog.js'
+import { api } from './data/loadApi.js'
 import { schema } from './data/loadSchema.js'
 import { useViewStore } from './store/useViewStore.js'
 import { getElk } from './utils/elkClient.js'
@@ -16,6 +18,12 @@ import { computeClusterLayout } from './utils/clusterLayout.js'
 const supported = schema?.formatVersion === 1
 const graph = supported && schema.tables.length ? buildGraph(schema) : null
 const catalog = graph ? buildCatalog(schema, graph.clusters) : null
+
+if (catalog) {
+  catalog.apis = api?.formatVersion === 1 ? buildApiCatalog(api) : null
+  catalog.apiProblem = api ? 'api.json is out of date. Run npm run scan:api.' : 'No API data yet. Run npm run scan:api.'
+  catalog.apis?.items.forEach((item) => catalog.byId.set(item.key, item))
+}
 
 export default function App() {
   const [layout, setLayout] = useState(null)

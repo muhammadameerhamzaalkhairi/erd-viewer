@@ -1,11 +1,12 @@
 import { PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
 import ClusterDetail from './ClusterDetail.jsx'
+import EndpointDetail from './EndpointDetail.jsx'
 import ModuleDetail from './ModuleDetail.jsx'
 import PanelResizer from './PanelResizer.jsx'
 import TableDetail from './TableDetail.jsx'
 
-const KIND_NAMES = { cluster: 'Module', table: 'Table', view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger' }
+const KIND_NAMES = { cluster: 'Module', table: 'Table', view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger', endpoint: 'Endpoint' }
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Everything about the locked item. Hover does not change it. */
@@ -26,12 +27,13 @@ export default function DetailPanel({ catalog }) {
     )
   }
 
-  const Body = { table: TableDetail, cluster: ClusterDetail }[selection.kind] ?? ModuleDetail
+  const Body = { table: TableDetail, cluster: ClusterDetail, endpoint: EndpointDetail }[selection.kind] ?? ModuleDetail
+  const name = selection.object.background ? 'Background job' : KIND_NAMES[selection.kind]
   return (
-    <aside className="detail" style={{ width }} aria-label={`${KIND_NAMES[selection.kind]} details`}>
+    <aside className="detail" style={{ width }} aria-label={`${name} details`}>
       <PanelResizer side="right" label="Resize details" width={width} min={320} max={720} onChange={(detailWidth) => setPanels({ detailWidth })} />
       <div className="panel-header">
-        <span className="panel-title">{KIND_NAMES[selection.kind]}</span>
+        <span className="panel-title">{name}</span>
         <span className="panel-actions">
           <button type="button" className="icon-button" onClick={() => setPanels({ detailOpen: false })} aria-label="Collapse details" title="Collapse details">
             <PanelRightClose {...icon} />

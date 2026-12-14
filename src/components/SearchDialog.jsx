@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Columns3, Eye, Search, SquareFunction, SquareTerminal, Table2, Zap } from 'lucide-react'
+import { Columns3, Eye, Route, Search, SquareFunction, SquareTerminal, Table2, Zap } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
 import { buildSearchIndex, search } from '../utils/search.js'
 
-const ICONS = { table: Table2, column: Columns3, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap }
+const ICONS = { table: Table2, column: Columns3, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap, endpoint: Route }
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Ctrl+K search. A native dialog gives focus trapping and Esc for free. */
@@ -62,7 +62,7 @@ export default function SearchDialog({ catalog }) {
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search tables, columns, views, procedures"
+          placeholder="Search tables, columns, procedures, endpoints"
           role="combobox"
           aria-label="Search the database"
           aria-expanded={results.length > 0}

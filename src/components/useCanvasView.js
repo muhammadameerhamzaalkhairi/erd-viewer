@@ -64,7 +64,8 @@ export function useCamera({ view, isFocusView, ready, container, startView }) {
       const last = seen.current
       seen.current = { view, isFocusView, selection }
       const { clientWidth, clientHeight } = container.current
-      const look = (ids) => focusTables(ids, clientWidth, clientHeight)
+      // An endpoint has no tables to move to until it is highlighted on the canvas.
+      const look = (ids) => ids.length && focusTables(ids, clientWidth, clientHeight)
 
       if (view !== last.view) {
         if (isFocusView) {

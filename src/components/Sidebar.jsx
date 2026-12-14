@@ -1,7 +1,9 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { Fragment, memo, useEffect, useRef, useState } from 'react'
 import { Boxes, ChevronRight, Eye, PanelLeftClose, PanelLeftOpen, Search, SquareFunction, SquareTerminal, Table2, X, Zap } from 'lucide-react'
+import { filterGroups } from '../data/apiCatalog.js'
 import { filterFolders } from '../data/catalog.js'
 import { useViewStore } from '../store/useViewStore.js'
+import ApiTree from './ApiTree.jsx'
 import PanelResizer from './PanelResizer.jsx'
 
 const ICONS = { cluster: Boxes, table: Table2, view: Eye, procedure: SquareTerminal, function: SquareFunction, trigger: Zap }
@@ -56,12 +58,16 @@ export default function Sidebar({ catalog }) {
   const setPanels = useViewStore((state) => state.setPanels)
   const searching = query.trim() !== ''
   const folders = filterFolders(catalog.folders, query)
+  const noEndpoints = !catalog.apis || !filterGroups(catalog.apis.groups, query).length
+  // The APIs folder sits right after Modules.
+  const apiAt = catalog.folders[0]?.kind === 'cluster' ? 1 : 0
+  const apiTree = <ApiTree apis={catalog.apis} problem={catalog.apiProblem} query={query} selection={selection} onSelect={select} />
 
   // Show the folder of an item that was chosen elsewhere.
   const [shownSelection, setShownSelection] = useState(null)
   if (selection !== shownSelection) {
     setShownSelection(selection)
-    if (selection && !open[selection.kind]) setOpen({ ...open, [selection.kind]: true })
+    if (selection && selection.kind !== 'endpoint' && !open[selection.kind]) setOpen({ ...open, [selection.kind]: true })
   }
 
   if (!panels.sidebarOpen) {
@@ -112,24 +118,27 @@ export default function Sidebar({ catalog }) {
           const total = catalog.folders[index].items.length
           const expanded = searching ? folder.items.length > 0 : !!open[folder.kind]
           return (
-            <section key={folder.kind}>
-              <button type="button" className="tree-row tree-folder" aria-expanded={expanded} onClick={() => setOpen({ ...open, [folder.kind]: !expanded })}>
-                <ChevronRight {...icon} className="chevron" />
-                <span>{folder.title}</span>
-                <span className="count">{searching ? `${folder.items.length} of ${total}` : total}</span>
-              </button>
-              {expanded && (
-                <ul>
-                  {!folder.items.length && <li className="tree-empty">None in this database</li>}
-                  {folder.items.map((item) => (
-                    <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} onHover={setHover} />
-                  ))}
-                </ul>
-              )}
-            </section>
+            <Fragment key={folder.kind}>
+              {index === apiAt && apiTree}
+              <section>
+                <button type="button" className="tree-row tree-folder" aria-expanded={expanded} onClick={() => setOpen({ ...open, [folder.kind]: !expanded })}>
+                  <ChevronRight {...icon} className="chevron" />
+                  <span>{folder.title}</span>
+                  <span className="count">{searching ? `${folder.items.length} of ${total}` : total}</span>
+                </button>
+                {expanded && (
+                  <ul>
+                    {!folder.items.length && <li className="tree-empty">None in this database</li>}
+                    {folder.items.map((item) => (
+                      <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} onHover={setHover} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </Fragment>
           )
         })}
-        {searching && folders.every((folder) => !folder.items.length) && <p className="tree-empty">Nothing matches “{query.trim()}”.</p>}
+        {searching && noEndpoints && folders.every((folder) => !folder.items.length) && <p className="tree-empty">Nothing matches “{query.trim()}”.</p>}
       </div>
 
       <PanelResizer side="left" label="Resize explorer" width={panels.sidebarWidth} min={200} max={480} onChange={(sidebarWidth) => setPanels({ sidebarWidth })} />
