@@ -1,9 +1,13 @@
-// View state the user controls: cards, selection and panel sizes.
+// View state the user controls: cards, hover, selection, focus and panels.
 import { create } from 'zustand'
+import { neighbourhood } from '../utils/graph.js'
 
 const storageKey = (fingerprint) => `erd:positions:${fingerprint}`
 const PANELS_KEY = 'erd:panels'
-const DEFAULT_PANELS = { sidebarWidth: 264, sidebarOpen: true, detailWidth: 440 }
+const DEFAULT_PANELS = { sidebarWidth: 264, sidebarOpen: true, detailWidth: 440, detailOpen: true }
+// Stops the highlight flickering while the pointer crosses several cards.
+const HOVER_DELAY = 80
+let hoverTimer
 
 function readPanels() {
   try {
@@ -31,14 +35,33 @@ function writePositions(fingerprint, positions) {
 
 export const useViewStore = create((set, get) => ({
   fingerprint: null,
+  links: [],
   expanded: {},
   dragged: {},
-  // The catalog item picked in the sidebar, or null.
+  // Catalog items: the one under the pointer, and the one locked by a click.
+  hover: null,
   selection: null,
+  // { id, depth, ids } while only one table's neighbourhood is shown.
+  focus: null,
   panels: readPanels(),
+  setHover: (item) => {
+    clearTimeout(hoverTimer)
+    hoverTimer = setTimeout(() => set({ hover: item }), HOVER_DELAY)
+  },
   // A fresh object every time, so choosing the same item again re-centres it.
-  select: (item) => set({ selection: { ...item } }),
-  clearSelection: () => set({ selection: null }),
+  select: (item, { pan = true } = {}) => {
+    clearTimeout(hoverTimer)
+    const { focus } = get()
+    // Focus mode ends if the new choice involves a table it is hiding.
+    const hidden = focus && item.focus.some((id) => !focus.ids.has(id))
+    set({ hover: null, selection: { ...item, pan }, ...(hidden && { focus: null }) })
+  },
+  clearSelection: () => {
+    clearTimeout(hoverTimer)
+    set({ hover: null, selection: null })
+  },
+  setFocus: (id, depth, links) => set({ hover: null, focus: { id, depth, ids: neighbourhood(links, id, depth) } }),
+  exitFocus: () => set({ focus: null }),
   setPanels: (changes) => {
     const panels = { ...get().panels, ...changes }
     try {
@@ -48,7 +71,7 @@ export const useViewStore = create((set, get) => ({
     }
     set({ panels })
   },
-  init: (fingerprint) => set({ fingerprint, dragged: readPositions(fingerprint) }),
+  init: (fingerprint, links) => set({ fingerprint, links, dragged: readPositions(fingerprint) }),
   toggleExpanded: (id) => set((state) => ({ expanded: { ...state.expanded, [id]: !state.expanded[id] } })),
   savePositions: (nodes) => {
     const dragged = { ...get().dragged }
@@ -58,6 +81,6 @@ export const useViewStore = create((set, get) => ({
   },
   resetLayout: () => {
     writePositions(get().fingerprint, {})
-    set({ dragged: {}, expanded: {} })
+    set({ dragged: {}, expanded: {}, focus: null })
   },
 }))

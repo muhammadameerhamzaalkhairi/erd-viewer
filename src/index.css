@@ -122,7 +122,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.is-dim { opacity: 0.22; }
 .card.is-selected, .card.is-read, .card.is-via, .card.is-write, .card.is-both, .card.is-fires { outline: 2px solid var(--accent); outline-offset: 1px; }
 .card.is-via { outline-style: dashed; }
+/* Hover and relatives stay neutral; only a locked choice takes the accent. */
+.card.is-hovered { outline: 2px solid #fff; outline-offset: 1px; }
+.card.is-related { outline: 1px solid #fff; outline-offset: 1px; }
 .card.is-overview { outline-width: 8px; }
+.card.is-overview.is-related { outline-width: 4px; }
 .card.is-write .card-header, .card.is-both .card-header,
 .card.is-write .card-overview, .card.is-both .card-overview { background: var(--accent); }
 .card-tag { margin-left: auto; padding-left: 8px; flex: none; font: 600 10px/16px var(--ui); color: var(--card-muted); }
@@ -130,7 +134,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-name { min-width: 0; }
 .react-flow__edge-path { transition: opacity var(--transition), stroke var(--transition); }
 .react-flow__edge-path.edge-dim { opacity: 0.2; }
-.react-flow__edge-path.edge-lit { stroke: #d4d4d8; stroke-width: 1.5; }
+.react-flow__edge-path.edge-lit { stroke: #e4e4e7; stroke-width: 1.5; }
 
 .legend-access { margin-top: 4px; }
 .swatch { fill: none; stroke: var(--accent); stroke-width: 2; }

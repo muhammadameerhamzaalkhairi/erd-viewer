@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Handle, Position, useViewportStore } from '@xyflow/react'
 import { ChevronDown, ChevronUp, KeyRound, Link2 } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
+import { roleOf } from '../utils/highlight.js'
 import { cardHeight, overviewLabel, visibleColumns } from '../utils/graph.js'
 
 // Below this zoom the columns are unreadable, so the card shows its name large.
@@ -9,9 +10,6 @@ const OVERVIEW_ZOOM = 0.45
 const isOverview = (state) => state.transform[2] < OVERVIEW_ZOOM
 
 const ROLE_TAGS = { read: 'read', via: 'read via view', write: 'write', both: 'read, write', fires: 'fires on' }
-
-/** How the current selection affects one table. */
-const roleOf = (selection, id) => selection?.roles[id] ?? (selection?.dim ? 'dim' : null)
 
 function columnTitle(column) {
   const facts = [column.nullable ? 'nullable' : 'not null']
@@ -25,7 +23,7 @@ function TableNode({ data }) {
   const overview = useViewportStore(isOverview)
   const toggleExpanded = useViewStore((state) => state.toggleExpanded)
   // Selecting a string means only cards whose own state changes are redrawn.
-  const role = useViewStore((state) => roleOf(state.selection, card.id))
+  const role = useViewStore((state) => roleOf(state, card.id))
   const hidden = card.columns.length - card.collapsedCount
   const label = overview && overviewLabel(card.name, card.width, cardHeight(card, expanded))
 
@@ -52,7 +50,11 @@ function TableNode({ data }) {
           </div>
         ))}
         {card.collapsible && (
-          <button type="button" className="card-toggle nodrag" onClick={() => toggleExpanded(card.id)} aria-expanded={expanded}>
+          <button type="button" className="card-toggle nodrag" onClick={(event) => {
+              // Expanding is not choosing the table.
+              event.stopPropagation()
+              toggleExpanded(card.id)
+            }} aria-expanded={expanded}>
             {expanded ? <ChevronUp size={12} strokeWidth={2} /> : <ChevronDown size={12} strokeWidth={2} />}
             {expanded ? 'Show fewer columns' : `Show all ${card.columns.length} columns (${hidden} more)`}
           </button>

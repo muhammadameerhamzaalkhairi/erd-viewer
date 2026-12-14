@@ -8,7 +8,7 @@ const ICONS = { table: Table2, view: Eye, procedure: SquareTerminal, function: S
 const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
 // Memoised so that choosing one item does not redraw the other 180.
-const Item = memo(function Item({ item, selected, onSelect }) {
+const Item = memo(function Item({ item, selected, onSelect, onHover }) {
   const ref = useRef(null)
   const Icon = ICONS[item.kind]
   // An item can be chosen from the detail panel, so bring it into view.
@@ -18,7 +18,13 @@ const Item = memo(function Item({ item, selected, onSelect }) {
 
   return (
     <li>
-      <button ref={ref} type="button" className="tree-row tree-item" aria-current={selected || undefined} title={item.label} onClick={() => onSelect(item)}>
+      <button ref={ref} type="button" className="tree-row tree-item" aria-current={selected || undefined} title={item.label}
+        onClick={() => onSelect(item)}
+        onMouseEnter={() => onHover(item)}
+        onMouseLeave={() => onHover(null)}
+        onFocus={() => onHover(item)}
+        onBlur={() => onHover(null)}
+      >
         <Icon {...icon} />
         <span>{item.label}</span>
       </button>
@@ -45,6 +51,7 @@ export default function Sidebar({ catalog }) {
   const [open, setOpen] = useState({ table: true })
   const selection = useViewStore((state) => state.selection)
   const select = useViewStore((state) => state.select)
+  const setHover = useViewStore((state) => state.setHover)
   const panels = useViewStore((state) => state.panels)
   const setPanels = useViewStore((state) => state.setPanels)
   const searching = query.trim() !== ''
@@ -114,7 +121,7 @@ export default function Sidebar({ catalog }) {
               {expanded && (
                 <ul>
                   {folder.items.map((item) => (
-                    <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} />
+                    <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} onHover={setHover} />
                   ))}
                 </ul>
               )}

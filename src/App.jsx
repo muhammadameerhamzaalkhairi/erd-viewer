@@ -7,7 +7,7 @@ import StatusScreen from './components/StatusScreen.jsx'
 import { buildCatalog } from './data/catalog.js'
 import { schema } from './data/loadSchema.js'
 import { useViewStore } from './store/useViewStore.js'
-import { createElk } from './utils/elkClient.js'
+import { getElk } from './utils/elkClient.js'
 import { buildGraph } from './utils/graph.js'
 import { computeLayout } from './utils/layout.js'
 
@@ -21,20 +21,24 @@ export default function App() {
   // Layout runs once, when the page loads.
   useEffect(() => {
     if (!graph) return
-    useViewStore.getState().init(graph.fingerprint)
-    const elk = createElk()
+    useViewStore.getState().init(graph.fingerprint, graph.links)
     let cancelled = false
-    computeLayout(elk, graph.cards, graph.links)
+    computeLayout(getElk(), graph.cards, graph.links)
       .then((result) => !cancelled && setLayout(result))
       .catch((reason) => !cancelled && setError(reason.message ?? String(reason)))
     return () => {
       cancelled = true
-      elk.dispose()
     }
   }, [])
 
   useEffect(() => {
-    const onKeyDown = (event) => event.key === 'Escape' && useViewStore.getState().clearSelection()
+    // Esc steps back one level: first the selection, then focus mode.
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      const state = useViewStore.getState()
+      if (state.selection) state.clearSelection()
+      else state.exitFocus()
+    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
@@ -49,7 +53,7 @@ export default function App() {
       <Sidebar catalog={catalog} />
       <div className="canvas">
         <ReactFlowProvider>
-          <Canvas graph={graph} layout={layout} />
+          <Canvas graph={graph} layout={layout} catalog={catalog} />
         </ReactFlowProvider>
       </div>
       <DetailPanel catalog={catalog} />

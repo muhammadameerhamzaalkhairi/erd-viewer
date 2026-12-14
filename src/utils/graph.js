@@ -90,3 +90,22 @@ export function overviewLabel(name, width, height) {
   }
   return best
 }
+
+/** The table and everything within `depth` foreign keys of it, either way. */
+export function neighbourhood(links, tableId, depth) {
+  const found = new Set([tableId])
+  let edge = [tableId]
+  for (let level = 0; level < depth; level++) {
+    const next = []
+    for (const link of links) {
+      for (const [from, to] of [[link.parent, link.child], [link.child, link.parent]]) {
+        if (edge.includes(from) && !found.has(to)) {
+          found.add(to)
+          next.push(to)
+        }
+      }
+    }
+    edge = next
+  }
+  return found
+}

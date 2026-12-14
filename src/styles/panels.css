@@ -2,7 +2,7 @@
 .workspace { display: flex; }
 .canvas { flex: 1; min-width: 0; height: 100%; }
 
-.sidebar, .detail, .sidebar-rail {
+.sidebar, .detail, .sidebar-rail, .detail-rail {
   position: relative;
   flex: none;
   display: flex;
@@ -13,6 +13,8 @@
 .sidebar { border-right: 1px solid var(--panel-border); }
 .sidebar-rail { width: 36px; align-items: center; padding-top: 4px; border-right: 1px solid var(--panel-border); }
 .detail { border-left: 1px solid var(--panel-border); max-width: 60%; }
+.detail-rail { width: 36px; align-items: center; padding-top: 4px; border-left: 1px solid var(--panel-border); }
+.panel-actions { display: flex; }
 
 .panel-header { height: 36px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 12px; }
 .panel-title { font-weight: 600; }
@@ -84,28 +86,62 @@
 .tree-empty { margin: 0; padding: 8px 12px; color: var(--text-muted); }
 
 /* Detail panel */
-.detail-intro { flex: none; padding: 0 12px 12px; border-bottom: 1px solid var(--panel-border); max-height: 40%; overflow-y: auto; }
+.detail-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.detail-intro { padding: 0 12px 12px; }
 .detail h2 { margin: 0 0 4px; font: 600 13px/20px var(--mono); overflow-wrap: anywhere; }
 .detail p { margin: 0; color: var(--text-muted); line-height: 20px; }
-.detail-calls { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px; color: var(--text-muted); }
-.link { padding: 0; border: 0; background: transparent; font: 12px/16px var(--mono); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--text-muted); }
+.detail-intro .button { margin-top: 8px; }
+.section { padding: 8px 12px 12px; border-top: 1px solid var(--panel-border); }
+.section-header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-bottom: 4px; }
+.section h3 { display: flex; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; }
+.section h3 .count { margin: 0; }
+.detail .none { font-size: 12px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.link { padding: 0; border: 0; background: transparent; text-align: left; font: 12px/20px var(--mono); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--text-muted); transition: color var(--transition); }
+.link:hover { color: #fff; }
+.facts { list-style: none; margin: 0; padding: 0; font: 12px/20px var(--mono); }
+.facts li { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.facts span { color: var(--text-muted); }
+.facts code { font: inherit; }
+.columns { width: 100%; border-collapse: collapse; font: 11px/16px var(--mono); }
+.columns th { padding: 0 8px 4px 0; text-align: left; font: 500 11px/16px var(--ui); color: var(--text-muted); }
+.columns td { padding: 4px 8px 4px 0; vertical-align: top; border-top: 1px solid var(--panel-border); overflow-wrap: anywhere; }
+.columns td + td { color: var(--text-muted); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition);
+}
+.button:hover:enabled { background: var(--panel-hover); }
+.button:disabled { color: var(--text-muted); cursor: default; }
+
 .sql {
-  flex: 1;
-  min-height: 0;
   margin: 0;
-  padding: 12px;
-  overflow: auto;
   font: 12px/20px var(--mono);
   color: #d4d4d8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   tab-size: 4;
-  scrollbar-width: thin;
 }
-.sql:focus-visible { outline-offset: -2px; }
 .sql code { font: inherit; }
 .sql-keyword { color: #fafafa; font-weight: 600; }
 .sql-string { color: #a1a1aa; }
 .sql-comment { color: #8b8b94; font-style: italic; }
 .sql-variable { color: #c4c4cc; }
 .sql-number { color: #a1a1aa; }
+
+/* Focus mode bar */
+.focus-bar { display: flex; align-items: center; gap: 16px; padding: 4px 4px 4px 12px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px; white-space: nowrap; }
+.levels { display: flex; align-items: center; gap: 4px; color: var(--text-muted); }
+.levels button { width: 28px; height: 28px; border: 1px solid var(--panel-border); border-radius: 4px; background: transparent; transition: background-color var(--transition); }
+.levels button:hover { background: var(--panel-hover); }
+.levels button[aria-pressed='true'] { border-color: var(--accent); color: var(--text); }

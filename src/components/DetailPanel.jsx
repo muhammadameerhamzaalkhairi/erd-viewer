@@ -1,48 +1,49 @@
-import { X } from 'lucide-react'
+import { PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
+import ModuleDetail from './ModuleDetail.jsx'
 import PanelResizer from './PanelResizer.jsx'
-import SqlBlock from './SqlBlock.jsx'
+import TableDetail from './TableDetail.jsx'
 
-const KIND_NAMES = { view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger' }
+const KIND_NAMES = { table: 'Table', view: 'View', procedure: 'Procedure', function: 'Function', trigger: 'Trigger' }
+const icon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true }
 
-/** Shows the source of the chosen view or routine. */
+/** Everything about the locked item. Hover does not change it. */
 export default function DetailPanel({ catalog }) {
   const selection = useViewStore((state) => state.selection)
-  const select = useViewStore((state) => state.select)
   const clearSelection = useViewStore((state) => state.clearSelection)
-  const width = useViewStore((state) => state.panels.detailWidth)
+  const { detailWidth: width, detailOpen } = useViewStore((state) => state.panels)
   const setPanels = useViewStore((state) => state.setPanels)
-  if (!selection?.module) return null
+  if (!selection) return null
 
-  const { module } = selection
+  if (!detailOpen) {
+    return (
+      <aside className="detail-rail" aria-label="Details">
+        <button type="button" className="icon-button" onClick={() => setPanels({ detailOpen: true })} aria-label="Show details" title="Show details">
+          <PanelRightOpen {...icon} />
+        </button>
+      </aside>
+    )
+  }
+
+  const Body = selection.kind === 'table' ? TableDetail : ModuleDetail
   return (
     <aside className="detail" style={{ width }} aria-label={`${KIND_NAMES[selection.kind]} details`}>
       <PanelResizer side="right" label="Resize details" width={width} min={320} max={720} onChange={(detailWidth) => setPanels({ detailWidth })} />
       <div className="panel-header">
         <span className="panel-title">{KIND_NAMES[selection.kind]}</span>
-        <button type="button" className="icon-button" onClick={clearSelection} aria-label="Close details" title="Close (Esc)">
-          <X size={14} strokeWidth={1.75} />
-        </button>
-      </div>
-      <div className="detail-intro">
-        <h2>{selection.label}</h2>
-        <p>{module.summary}</p>
-        {module.calls.length > 0 && (
-          <div className="detail-calls">
-            <span>Calls</span>
-            {module.calls.map((id) => {
-              const routine = catalog.findRoutine(id)
-              return (
-                <button key={id} type="button" className="link" onClick={() => select(routine)}>
-                  {routine.label}
-                </button>
-              )
-            })}
-          </div>
-        )}
+        <span className="panel-actions">
+          <button type="button" className="icon-button" onClick={() => setPanels({ detailOpen: false })} aria-label="Collapse details" title="Collapse details">
+            <PanelRightClose {...icon} />
+          </button>
+          <button type="button" className="icon-button" onClick={clearSelection} aria-label="Close details" title="Close (Esc)">
+            <X {...icon} />
+          </button>
+        </span>
       </div>
       {/* The key resets the scroll position for each new item. */}
-      <SqlBlock key={selection.key} sql={module.sql} />
+      <div className="detail-body" key={selection.key}>
+        <Body item={selection} catalog={catalog} />
+      </div>
     </aside>
   )
 }

@@ -1,6 +1,7 @@
 import { Panel } from '@xyflow/react'
 import { KeyRound, Link2 } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
+import { activeItem } from '../utils/highlight.js'
 import { MANY_PATH, ONE_PATH } from './EdgeMarkers.jsx'
 
 const LineEnd = ({ path }) => (
@@ -17,7 +18,10 @@ const Swatch = ({ role }) => (
 )
 
 export default function Legend({ tableCount, relationshipCount }) {
-  const showAccess = useViewStore((state) => !!state.selection?.dim)
+  const showAccess = useViewStore((state) => {
+    const item = activeItem(state)
+    return !!item && item.kind !== 'table'
+  })
 
   return (
     <Panel position="top-left" className="legend">
