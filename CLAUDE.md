@@ -97,3 +97,15 @@ The result must look like a calm, professional developer tool made by a human de
 - Hover and click behaviors work as described, smoothly.
 - `npm run build:single` produces a working offline HTML file.
 - At the end of each phase, give me a short list of what to test manually.
+
+## 13. API Explorer
+Explains an ASP.NET Core backend: which endpoint calls which service or repository, and which tables and stored procedures are touched.
+
+- **Read-only backend.** Never edit, create, move or delete anything in the backend folder, and never run `dotnet build`, `dotnet run` or `dotnet ef` there. Only its `.cs` files are read.
+- **Generic.** Never hardcode controller, service, table or procedure names. Everything is derived from the code and `schema.json`.
+- **Config.** `erd.config.json` (committed placeholder) and `erd.config.local.json` (gitignored, real `backendPath`), with optional `include` / `exclude` globs.
+- **Scan.** `npm run parse`, then `npm run scan:api`, writes `src/data/api.json`. The app works without that file.
+- **Privacy.** `api.json` and the single-file export hold backend code. `api.json` is gitignored; never commit it, and ask before any push.
+- **Honesty.** SQL worked out from LINQ is always labelled "Approximate SQL generated from LINQ". Anything unresolved goes into `warnings`.
+- **Code.** Scanner: `scripts/scan-api.js` and `scripts/api-scanner/`. UI: `src/data/apiCatalog.js`, `src/data/apiUsage.js`, `src/utils/flowLayout.js` and the endpoint components in `src/components/`. Tests: `scripts/test/api-*.test.js`.
+
