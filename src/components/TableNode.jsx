@@ -1,0 +1,62 @@
+import { memo } from 'react'
+import { Handle, Position, useViewportStore } from '@xyflow/react'
+import { ChevronDown, ChevronUp, KeyRound, Link2 } from 'lucide-react'
+import { useViewStore } from '../store/useViewStore.js'
+import { cardHeight, overviewLabel, visibleColumns } from '../utils/graph.js'
+
+// Below this zoom the columns are unreadable, so the card shows its name large.
+const OVERVIEW_ZOOM = 0.45
+const isOverview = (state) => state.transform[2] < OVERVIEW_ZOOM
+
+function columnTitle(column) {
+  const facts = [column.nullable ? 'nullable' : 'not null']
+  if (column.primaryKey) facts.unshift('primary key')
+  if (column.foreignKey) facts.unshift('foreign key')
+  return `${column.name} ${column.type} (${facts.join(', ')})`
+}
+
+function TableNode({ data }) {
+  const { card, expanded } = data
+  const overview = useViewportStore(isOverview)
+  const toggleExpanded = useViewStore((state) => state.toggleExpanded)
+  const hidden = card.columns.length - card.collapsedCount
+  const label = overview && overviewLabel(card.name, card.width, cardHeight(card, expanded))
+
+  return (
+    <div className="card" style={{ width: card.width }}>
+      {/* Edges compute their own end points; the handles only let React Flow draw them. */}
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <Handle type="source" position={Position.Right} isConnectable={false} />
+
+      <div className="card-header" title={card.id}>
+        {card.schema && <span className="card-schema">{card.schema}.</span>}
+        <span className="card-name">{card.name}</span>
+      </div>
+      <div className="card-body">
+        {visibleColumns(card, expanded).map((column) => (
+          <div className="card-row" key={column.name} title={columnTitle(column)}>
+            <span className="card-key">
+              {column.primaryKey && <KeyRound size={11} strokeWidth={2} aria-label="primary key" />}
+              {column.foreignKey && <Link2 size={11} strokeWidth={2} aria-label="foreign key" />}
+            </span>
+            <span className={column.primaryKey ? 'card-column is-primary' : 'card-column'}>{column.name}</span>
+            <span className="card-type">{column.type}</span>
+          </div>
+        ))}
+        {card.collapsible && (
+          <button type="button" className="card-toggle nodrag" onClick={() => toggleExpanded(card.id)} aria-expanded={expanded}>
+            {expanded ? <ChevronUp size={12} strokeWidth={2} /> : <ChevronDown size={12} strokeWidth={2} />}
+            {expanded ? 'Show fewer columns' : `Show all ${card.columns.length} columns (${hidden} more)`}
+          </button>
+        )}
+      </div>
+      {label && (
+        <div className="card-overview" style={{ fontSize: label.size }} aria-hidden="true">
+          {label.lines.map((line) => <span key={line}>{line}</span>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default memo(TableNode)
