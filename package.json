@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "parse": "node scripts/parse-sql.js",
     "layout:metrics": "node scripts/layout-metrics.js",
-    "test": "node --test \"scripts/test/*.test.js\""
+    "test": "node --test \"scripts/test/*.test.js\"",
+    "scan:api": "node scripts/scan-api.js"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",
