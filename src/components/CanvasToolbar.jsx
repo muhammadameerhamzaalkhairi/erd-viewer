@@ -1,5 +1,6 @@
 import { Panel, useReactFlow, useViewportStore } from '@xyflow/react'
-import { Maximize, Minus, Plus, RotateCcw } from 'lucide-react'
+import { Maximize, Minus, Plus, RotateCcw, Search } from 'lucide-react'
+import { useViewStore } from '../store/useViewStore.js'
 import { useFitAll } from '../utils/view.js'
 
 const icon = { size: 14, strokeWidth: 1.75 }
@@ -7,10 +8,15 @@ const icon = { size: 14, strokeWidth: 1.75 }
 export default function CanvasToolbar({ onReset }) {
   const { zoomIn, zoomOut, zoomTo } = useReactFlow()
   const fitAll = useFitAll()
+  const setSearchOpen = useViewStore((state) => state.setSearchOpen)
   const zoom = useViewportStore((state) => Math.round(state.transform[2] * 100))
 
   return (
     <Panel position="top-right" className="toolbar">
+      <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" title="Search (Ctrl+K)">
+        <Search {...icon} /> <span className="toolbar-label">Search</span> <kbd>Ctrl K</kbd>
+      </button>
+      <span className="toolbar-divider" />
       <button type="button" onClick={() => zoomOut()} aria-label="Zoom out" title="Zoom out">
         <Minus {...icon} />
       </button>
@@ -21,11 +27,11 @@ export default function CanvasToolbar({ onReset }) {
         <Plus {...icon} />
       </button>
       <span className="toolbar-divider" />
-      <button type="button" onClick={fitAll} title="Fit all tables on screen">
-        <Maximize {...icon} /> Fit
+      <button type="button" onClick={fitAll} aria-label="Fit" title="Fit all tables on screen (F)">
+        <Maximize {...icon} /> <span className="toolbar-label">Fit</span>
       </button>
-      <button type="button" onClick={onReset} title="Restore the automatic layout">
-        <RotateCcw {...icon} /> Reset layout
+      <button type="button" onClick={onReset} aria-label="Reset layout" title="Restore the automatic layout">
+        <RotateCcw {...icon} /> <span className="toolbar-label">Reset layout</span>
       </button>
     </Panel>
   )

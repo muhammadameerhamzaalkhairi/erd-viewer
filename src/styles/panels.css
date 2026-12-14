@@ -107,6 +107,9 @@
 .columns th { padding: 0 8px 4px 0; text-align: left; font: 500 11px/16px var(--ui); color: var(--text-muted); }
 .columns td { padding: 4px 8px 4px 0; vertical-align: top; border-top: 1px solid var(--panel-border); overflow-wrap: anywhere; }
 .columns td + td { color: var(--text-muted); }
+.columns td.column-type { white-space: nowrap; }
+.columns tr.is-match td { background: var(--panel-hover); color: var(--text); }
+.columns tr.is-match td:first-child { box-shadow: inset 2px 0 var(--accent); padding-left: 8px; }
 
 .button {
   display: inline-flex;

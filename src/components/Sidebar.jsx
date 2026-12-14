@@ -120,6 +120,7 @@ export default function Sidebar({ catalog }) {
               </button>
               {expanded && (
                 <ul>
+                  {!folder.items.length && <li className="tree-empty">None in this database</li>}
                   {folder.items.map((item) => (
                     <Item key={item.key} item={item} selected={selection?.key === item.key} onSelect={select} onHover={setHover} />
                   ))}

@@ -43,18 +43,26 @@ export const useViewStore = create((set, get) => ({
   selection: null,
   // { id, depth, ids } while only one table's neighbourhood is shown.
   focus: null,
+  searchOpen: false,
+  setSearchOpen: (searchOpen) => set({ searchOpen }),
   panels: readPanels(),
   setHover: (item) => {
     clearTimeout(hoverTimer)
     hoverTimer = setTimeout(() => set({ hover: item }), HOVER_DELAY)
   },
   // A fresh object every time, so choosing the same item again re-centres it.
-  select: (item, { pan = true } = {}) => {
+  select: (item, { pan = true, column } = {}) => {
     clearTimeout(hoverTimer)
     const { focus } = get()
     // Focus mode ends if the new choice involves a table it is hiding.
     const hidden = focus && item.focus.some((id) => !focus.ids.has(id))
-    set({ hover: null, selection: { ...item, pan }, ...(hidden && { focus: null }) })
+    set((state) => ({
+      hover: null,
+      selection: { ...item, pan, column },
+      // A searched column may be among the ones a card keeps folded away.
+      ...(column && { expanded: { ...state.expanded, [item.id]: true } }),
+      ...(hidden && { focus: null }),
+    }))
   },
   clearSelection: () => {
     clearTimeout(hoverTimer)

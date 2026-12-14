@@ -24,6 +24,7 @@ function TableNode({ data }) {
   const toggleExpanded = useViewStore((state) => state.toggleExpanded)
   // Selecting a string means only cards whose own state changes are redrawn.
   const role = useViewStore((state) => roleOf(state, card.id))
+  const match = useViewStore((state) => (state.selection?.id === card.id ? state.selection.column : undefined))
   const hidden = card.columns.length - card.collapsedCount
   const label = overview && overviewLabel(card.name, card.width, cardHeight(card, expanded))
 
@@ -40,7 +41,7 @@ function TableNode({ data }) {
       </div>
       <div className="card-body">
         {visibleColumns(card, expanded).map((column) => (
-          <div className="card-row" key={column.name} title={columnTitle(column)}>
+          <div className={column.name === match ? 'card-row is-match' : 'card-row'} key={column.name} title={columnTitle(column)}>
             <span className="card-key">
               {column.primaryKey && <KeyRound size={11} strokeWidth={2} aria-label="primary key" />}
               {column.foreignKey && <Link2 size={11} strokeWidth={2} aria-label="foreign key" />}

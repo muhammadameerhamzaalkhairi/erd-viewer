@@ -3,6 +3,7 @@ import { Background, BackgroundVariant, MiniMap, Position, ReactFlow, useNodesSt
 import { useViewStore } from '../store/useViewStore.js'
 import { cardHeight } from '../utils/graph.js'
 import { activeItem } from '../utils/highlight.js'
+import { isTyping } from '../utils/keyboard.js'
 import { placeCards } from '../utils/positions.js'
 import { MAX_ZOOM, MIN_ZOOM, useFitAll } from '../utils/view.js'
 import CanvasToolbar from './CanvasToolbar.jsx'
@@ -115,6 +116,15 @@ export default function Canvas({ graph, layout, catalog }) {
   const ready = nodes.length === view.cards.length && nodes.every((node) => node.data.home === view.positions[node.id])
   useCamera({ view, isFocusView, ready, container })
 
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key.toLowerCase() !== 'f' || event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
+      fitAll()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [fitAll])
+
   const roles = item?.roles
   const minimapColor = useCallback((node) => (roles?.[node.id] ? 'var(--accent)' : '#71717a'), [roles])
 
@@ -123,6 +133,8 @@ export default function Canvas({ graph, layout, catalog }) {
   return (
     <ReactFlow
       ref={container}
+      // Fading hundreds of items at once drops frames, so big diagrams switch instantly.
+      className={graph.cards.length > 100 ? 'is-large' : undefined}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}

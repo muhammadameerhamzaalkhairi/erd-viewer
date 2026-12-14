@@ -5,7 +5,7 @@ import ItemLink from './ItemLink.jsx'
 
 const columns = (list) => list.join(', ')
 
-function Columns({ table }) {
+function Columns({ table, match }) {
   return (
     <table className="columns">
       <thead>
@@ -26,9 +26,13 @@ function Columns({ table }) {
             column.default && `default ${column.default}`,
           ].filter(Boolean)
           return (
-            <tr key={column.name}>
+            <tr
+              key={column.name}
+              className={column.name === match ? 'is-match' : undefined}
+              ref={column.name === match ? (row) => row?.scrollIntoView({ block: 'nearest' }) : undefined}
+            >
               <td>{column.name}</td>
-              <td>{column.computed ? `computed: ${column.computed}` : column.type}</td>
+              {column.computed ? <td>computed: {column.computed}</td> : <td className="column-type">{column.type}</td>}
               <td>{notes.join(', ')}</td>
             </tr>
           )
@@ -99,7 +103,7 @@ export default function TableDetail({ item, catalog }) {
         </button>
       </div>
       <Section title="Columns" count={table.columns.length}>
-        <Columns table={table} />
+        <Columns table={table} match={item.column} />
       </Section>
       <Section title="Keys">
         <Keys table={table} />

@@ -184,3 +184,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .status h1 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .status p { margin: 0; }
 .status code { font: 12px var(--mono); padding: 4px 8px; border: 1px solid var(--panel-border); border-radius: 4px; color: var(--text); }
+
+/* The column found by search */
+.card-row.is-match { background: var(--accent); }
+.card-row.is-match * { color: #000; }
+
+/* The canvas gets narrow with both side panels open, so the floating panels give way. */
+.canvas { container-type: inline-size; }
+.toolbar kbd { font: 11px var(--mono); color: var(--text-muted); }
+@container (max-width: 900px) {
+  .toolbar .toolbar-label, .toolbar kbd { display: none; }
+}
+@container (max-width: 700px) {
+  .react-flow__panel.legend { top: 52px; }
+  .react-flow__minimap { display: none; }
+}
+
+/* Panning moves one composited layer instead of repainting every card and line.
+   Only while dragging: kept on, text would stay blurry after a zoom. */
+.react-flow__pane.dragging .react-flow__viewport { will-change: transform; }
+.is-large .card, .is-large .react-flow__edge-path { transition: none; }

@@ -19,9 +19,13 @@ export function useCanvasView(graph, layout) {
     let cancelled = false
     const cards = graph.cards.filter((card) => focus.ids.has(card.id))
     const links = graph.links.filter((link) => focus.ids.has(link.parent) && focus.ids.has(link.child))
-    computeLayout(getElk(), cards, links).then((result) => {
-      if (!cancelled) setFocused({ cards, links, ...result })
-    })
+    computeLayout(getElk(), cards, links)
+      .then((result) => !cancelled && setFocused({ cards, links, ...result }))
+      .catch((error) => {
+        // Better the full diagram than a focus view that never arrives.
+        console.error(error)
+        useViewStore.getState().exitFocus()
+      })
     return () => {
       cancelled = true
     }
