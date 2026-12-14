@@ -48,6 +48,10 @@ export const useViewStore = create((set, get) => ({
   setHoveredEdge: (hoveredEdge) => set({ hoveredEdge }),
   // Raised to ask for the layout to be computed again.
   layoutVersion: 0,
+  // "API Flow" panel, and the endpoint it draws (kept while other things are picked).
+  flowOpen: false,
+  flowKey: null,
+  setFlowOpen: (flowOpen) => set({ flowOpen }),
   searchOpen: false,
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   panels: readPanels(),
@@ -64,6 +68,7 @@ export const useViewStore = create((set, get) => ({
     set((state) => ({
       hover: null,
       selection: { ...item, pan, column },
+      ...(item.kind === 'endpoint' && { flowKey: item.key }),
       // A searched column may be among the ones a card keeps folded away.
       ...(column && { expanded: { ...state.expanded, [item.id]: true } }),
       ...(hidden && { focus: null }),

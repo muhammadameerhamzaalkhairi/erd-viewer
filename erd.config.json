@@ -1,0 +1,5 @@
+{
+  "backendPath": "path/to/your/aspnet-core-project",
+  "include": [],
+  "exclude": ["bin", "obj", "Migrations", "Tests", "node_modules"]
+}

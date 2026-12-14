@@ -18,9 +18,10 @@ const Swatch = ({ role }) => (
 )
 
 export default function Legend({ tableCount, relationshipCount }) {
-  const showAccess = useViewStore((state) => {
+  // The kind of item whose reads and writes are marked, if any.
+  const access = useViewStore((state) => {
     const item = activeItem(state)
-    return !!item && item.kind !== 'table' && item.kind !== 'cluster'
+    return item && item.dim && item.kind !== 'table' && item.kind !== 'cluster' ? item.kind : null
   })
 
   return (
@@ -34,10 +35,10 @@ export default function Legend({ tableCount, relationshipCount }) {
         <span><KeyRound size={11} strokeWidth={2} /> primary key</span>
         <span><Link2 size={11} strokeWidth={2} /> foreign key</span>
       </div>
-      {showAccess && (
+      {access && (
         <div className="legend-items legend-access">
           <span><Swatch role="read" /> read</span>
-          <span><Swatch role="via" /> read via view</span>
+          <span><Swatch role="via" /> {access === 'endpoint' ? 'via procedure' : 'read via view'}</span>
           <span><Swatch role="write" /> write</span>
         </div>
       )}

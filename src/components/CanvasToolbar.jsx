@@ -1,5 +1,5 @@
 import { Panel, useReactFlow, useViewportStore } from '@xyflow/react'
-import { Maximize, Minus, Plus, RotateCcw, Search } from 'lucide-react'
+import { Maximize, Minus, Plus, RotateCcw, Search, Workflow } from 'lucide-react'
 import { useViewStore } from '../store/useViewStore.js'
 import { useFitAll } from '../utils/view.js'
 
@@ -10,12 +10,19 @@ const EDGE_MODES = [
   ['hover', 'Hover only', 'Lines only for what you point at or pick'],
 ]
 
-export default function CanvasToolbar({ onReset }) {
+export default function CanvasToolbar({ onReset, hasApis }) {
   const { zoomIn, zoomOut, zoomTo } = useReactFlow()
   const fitAll = useFitAll()
   const edgeMode = useViewStore((state) => state.panels.edgeMode)
   const setPanels = useViewStore((state) => state.setPanels)
   const setSearchOpen = useViewStore((state) => state.setSearchOpen)
+  const flowOpen = useViewStore((state) => state.flowOpen)
+  const toggleFlow = () => {
+    const { setFlowOpen, selection, select } = useViewStore.getState()
+    setFlowOpen(!flowOpen)
+    // The canvas changes height, so frame the endpoint's tables again.
+    if (selection?.kind === 'endpoint') select(selection)
+  }
   const zoom = useViewportStore((state) => Math.round(state.transform[2] * 100))
 
   return (
@@ -32,6 +39,16 @@ export default function CanvasToolbar({ onReset }) {
         ))}
       </span>
       <span className="toolbar-divider" />
+      {hasApis && (
+        <>
+          <span className="toolbar-group">
+            <button type="button" aria-pressed={flowOpen} aria-label="API Flow" title="Show the selected endpoint as a flow diagram" onClick={toggleFlow}>
+              <Workflow {...icon} /> <span className="toolbar-label">API Flow</span>
+            </button>
+          </span>
+          <span className="toolbar-divider" />
+        </>
+      )}
       <button type="button" onClick={() => zoomOut()} aria-label="Zoom out" title="Zoom out">
         <Minus {...icon} />
       </button>
